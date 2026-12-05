@@ -11,12 +11,10 @@ use ratatui::{
         execute,
         terminal::{Clear, ClearType, EnterAlternateScreen, enable_raw_mode},
     },
-    layout::{Constraint, Layout, Rect},
-    style::{Modifier, Style},
-    text::Span,
+    layout::{Constraint, Layout},
 };
 
-use crate::app::tui::{Key, Tab, Tui, form::Input};
+use crate::app::tui::{Key, Tab, Tui};
 
 mod confirm;
 mod form;
@@ -146,30 +144,4 @@ pub fn draw(frame: &mut Frame, tui: &Tui) {
             title, hint, input, ..
         }) => prompt::render(frame, frame.area(), title, hint, input),
     }
-}
-
-/// A `width`×`height` rectangle centered in `area`, clamped to fit.
-fn popup(area: Rect, width: u16, height: u16) -> Rect {
-    let width = width.min(area.width);
-    let height = height.min(area.height);
-    Rect {
-        x: area.x + (area.width - width) / 2,
-        y: area.y + (area.height - height) / 2,
-        width,
-        height,
-    }
-}
-
-/// Text with a block cursor at the input's position.
-fn input_spans(input: &Input) -> Vec<Span<'static>> {
-    let text = input.text();
-    let at = input.cursor();
-    let before: String = text.chars().take(at).collect();
-    let cursor: String = text.chars().nth(at).map_or(" ".into(), String::from);
-    let after: String = text.chars().skip(at + 1).collect();
-    vec![
-        Span::raw(before),
-        Span::styled(cursor, Style::new().add_modifier(Modifier::REVERSED)),
-        Span::raw(after),
-    ]
 }

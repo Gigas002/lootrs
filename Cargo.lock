@@ -551,6 +551,7 @@ dependencies = [
  "clap",
  "jiff",
  "liblootrs",
+ "lootrs-tui-ui",
  "ratatui",
  "rustix",
  "serde",
@@ -561,6 +562,13 @@ dependencies = [
  "tracing",
  "tracing-appender",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "lootrs-tui-ui"
+version = "0.1.0"
+dependencies = [
+ "ratatui",
 ]
 
 [[package]]

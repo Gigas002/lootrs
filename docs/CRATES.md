@@ -20,7 +20,7 @@ flowchart TD
         lootrs[lootrs]
     end
     subgraph l1 [Design system: no domain logic]
-        lootrs_tui_ui[lootrs-tui-ui: planned]
+        lootrs_tui_ui[lootrs-tui-ui]
     end
     subgraph l2 [Domain and use cases]
         liblootrs[liblootrs]
@@ -58,7 +58,7 @@ flowchart TD
 | Crate | Layer | Owns | Never |
 | ----- | ----- | ---- | ----- |
 | `liblootrs` | Domain and use cases | Games, prefixes and runners (wine, umu, native), launching and supervising them, run logs, the store; headless | the terminal, argument parsing |
-| `lootrs-tui-ui` (planned) | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values | domain types; it never depends on a workspace crate |
+| `lootrs-tui-ui` | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values | domain types; it never depends on a workspace crate |
 | `lootrs` | Frontend | The binary: the CLI and, behind `tui`, the terminal UI: cli, config, settings, logger, screens (state, view model, view) and widgets | launch logic |
 
 **Headless first**: everything lootrs does runs without a UI, so every frontend and the

@@ -61,3 +61,16 @@ weekly pull request, and every GitHub Actions update into another. **Why**: one 
 request a week to review, and the lockfile moves as a whole. **Alternatives**: majors in
 pull requests of their own (more pull requests). **Cost**: a major that breaks the build
 holds the whole group until it's fixed in that pull request.
+
+### lootrs-tui-ui: a panel, a dialog and the header as widgets
+
+**Decision** (2026-12-06): lootrs's design system draws whole pieces as `ratatui` widgets:
+a bordered `Panel` (a table with a selected row, lines, or a placeholder, a warning in its
+bottom border), a centred `Dialog`, the key reference, the header and the status lines;
+its atoms are spans (a text input with its cursor, a row's marker and note) and a centred
+area. The form and its list editor stay in the frontend, drawn with the tokens and atoms.
+**Why**: every list, the log and every dialog of lootrs is one of those shapes; the form
+is the one screen of its kind. 2112 golden files stayed identical through the move at each
+feature level. **Alternatives**: a form molecule (one user; its fields are lootrs's own).
+**Cost**: a new list shape (a tree, say) needs a new `Content`.
+

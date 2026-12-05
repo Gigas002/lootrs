@@ -34,7 +34,7 @@ Unchanged: [README.md](../README.md).
 | liblootrs | all | As today |
 | lootrs-tui-ui | `tokens/` | The theme: running, error, warning, the accent, dim, the highlight |
 | lootrs-tui-ui | `atoms/` | A text input with its cursor, a hint line, a marker, a centred popup area |
-| lootrs-tui-ui | `molecules/` | A bordered table panel, a confirm dialog, a prompt, the key reference, the tab header |
+| lootrs-tui-ui | `molecules/` | The header, the status lines, a bordered panel (a table, lines or a placeholder), a dialog, the key reference |
 | lootrs | `cli/`, `config/`, `settings/`, `logger/`, `app/commands`, `app/supervisor` | As today |
 | lootrs | `ui/` | The loop over the key, background and terminal ports (feature `tui`) |
 | lootrs | `screens/library/` | State and keys (the effects they ask for); `form/`; `view_model/`; `view/` |
@@ -56,7 +56,7 @@ Unchanged: [README.md](../README.md).
 - [x] 1.1 Dependencies updated, dependabot grouped (fd3fde0).
 - [ ] 1.2 Workspace lints; public items documented; module folders with sibling tests;
       crate READMEs.
-- [ ] 1.3 `lootrs-tui-ui`: tokens, atoms, molecules, each tested on its own; the views
+- [x] 1.3 `lootrs-tui-ui`: tokens, atoms, molecules, each tested on its own; the views
       draw with it. Done when the frames are identical.
 - [ ] 1.4 The loop with its ports in `ui/`, `screens/library` as state + view model +
       view, `widgets/`, the fakes. Done when the frames and logs are identical.
@@ -66,3 +66,6 @@ Unchanged: [README.md](../README.md).
 ## Progress
 
 - 1.1 fd3fde0: lockfile only; every direct dependency was on its latest major.
+- 1.2 c679f1b: 350 public items documented; crate READMEs.
+- 1.3: `lootrs-tui-ui` with 18 tests; the frames and logs are identical at three feature
+  levels (`tui` alone, the defaults with `tui`, all features).

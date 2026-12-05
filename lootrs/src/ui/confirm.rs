@@ -1,27 +1,23 @@
 //! Yes/no dialog.
 
-use ratatui::{
-    Frame,
-    layout::Rect,
-    style::Stylize,
-    text::Line,
-    widgets::{Block, Clear, Paragraph, Wrap},
-};
+use lootrs_tui_ui::{atoms::hints::hint_line, molecules::dialog::Dialog};
+use ratatui::{Frame, layout::Rect, text::Line};
 
 pub fn render(frame: &mut Frame, area: Rect, message: &str) {
     let width = u16::try_from(message.chars().count() + 6)
         .unwrap_or(u16::MAX)
         .clamp(30, 70);
-    let area = super::popup(area, width, 6);
-    frame.render_widget(Clear, area);
-    frame.render_widget(
-        Paragraph::new(vec![
+    let mut dialog = Dialog::new(
+        "confirm",
+        width,
+        6,
+        vec![
             Line::raw(message),
             Line::raw(""),
-            Line::from("y yes   n/Esc no").dim(),
-        ])
-        .wrap(Wrap { trim: true })
-        .block(Block::bordered().title(" confirm ").bold()),
-        area,
+            hint_line("y yes   n/Esc no"),
+        ],
     );
+    dialog.strong = true;
+    dialog.wrap = true;
+    frame.render_widget(dialog, area);
 }

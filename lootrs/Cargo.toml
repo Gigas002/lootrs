@@ -21,12 +21,13 @@ path = "src/main.rs"
 [features]
 default = ["wine", "umu"]
 # Interactive terminal UI (opt-in); without it lootrs is CLI-only.
-tui = ["dep:ratatui"]
+tui = ["dep:ratatui", "dep:lootrs-tui-ui"]
 wine = ["liblootrs/wine"]
 umu = ["liblootrs/umu"]
 
 [dependencies]
 liblootrs = { path = "../liblootrs", version = "0.1.0", default-features = false }
+lootrs-tui-ui = { path = "../lootrs-tui-ui", version = "0.1.0", optional = true }
 clap.workspace = true
 jiff.workspace = true
 ratatui = { workspace = true, optional = true }

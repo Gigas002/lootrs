@@ -1,12 +1,15 @@
 //! Profiles tab: one row per profile with its runner, games and prefix.
 
 use liblootrs::{model::Severity, store};
+use lootrs_tui_ui::{
+    atoms::marker::{marker, note},
+    molecules::panel::{Content, Panel},
+    tokens::theme::Tone,
+};
 use ratatui::{
     Frame,
     layout::{Constraint, Rect},
-    style::{Color, Style, Stylize},
-    text::{Line, Span},
-    widgets::{Block, Cell, Paragraph, Row, Table, TableState},
+    text::Span,
 };
 
 use crate::app::tui::Tui;
@@ -22,8 +25,7 @@ pub fn render(frame: &mut Frame, area: Rect, tui: &Tui) {
                 .is_some_and(|path| path.starts_with(&profiles_dir))
         })
         .collect();
-    let mut block = Block::bordered().title(" profiles ");
-    if let Some(first) = broken.first() {
+    let warning = broken.first().map(|first| {
         let file = first
             .path()
             .and_then(|path| path.file_name())
@@ -33,72 +35,67 @@ pub fn render(frame: &mut Frame, area: Rect, tui: &Tui) {
             1 => String::new(),
             n => format!(" (+{} more)", n - 1),
         };
-        block =
-            block.title_bottom(Line::from(format!(" ⚠ {file}: {}{more} ", first.detail())).red());
-    }
-
-    if tui.catalog.profiles.is_empty() {
-        frame.render_widget(
-            Paragraph::new(" no profiles — press a to add one".dim()).block(block),
-            area,
-        );
-        return;
-    }
-
-    let rows = tui.catalog.profiles.iter().map(|profile| {
-        let games = tui
-            .catalog
-            .games
-            .iter()
-            .filter(|game| game.profile == profile.name)
-            .count();
-        let issues = tui.profile_issues.get(&profile.name);
-        let worst = issues
-            .into_iter()
-            .flatten()
-            .min_by_key(|issue| match issue.severity {
-                Severity::Error => 0,
-                Severity::Warning => 1,
-            });
-        let (marker, note) = match worst {
-            Some(issue) if issue.severity == Severity::Error => (
-                Span::styled("⚠", Style::new().fg(Color::Red)),
-                Span::styled(issue.message.clone(), Style::new().fg(Color::Red)),
-            ),
-            Some(issue) => (
-                Span::styled("⚠", Style::new().fg(Color::Yellow)),
-                Span::styled(issue.message.clone(), Style::new().fg(Color::Yellow)),
-            ),
-            None => (Span::raw(" "), Span::raw("")),
-        };
-        let prefix = profile
-            .prefix
-            .as_deref()
-            .map_or("-".into(), |prefix| prefix.display().to_string());
-        Row::new([
-            Cell::from(marker),
-            Cell::from(profile.name.clone()),
-            Cell::from(profile.runner.as_str()),
-            Cell::from(games.to_string()),
-            Cell::from(prefix),
-            Cell::from(note),
-        ])
+        format!("{file}: {}{more}", first.detail())
     });
 
-    let table = Table::new(
-        rows,
-        [
-            Constraint::Length(1),
-            Constraint::Fill(1),
-            Constraint::Length(6),
-            Constraint::Length(5),
-            Constraint::Fill(2),
-            Constraint::Fill(2),
-        ],
-    )
-    .header(Row::new(["", "NAME", "RUNNER", "GAMES", "PREFIX", "NOTES"]).bold())
-    .row_highlight_style(Style::new().reversed())
-    .block(block);
-    let mut state = TableState::default().with_selected(Some(tui.selected()));
-    frame.render_stateful_widget(table, area, &mut state);
+    let content = if tui.catalog.profiles.is_empty() {
+        Content::Placeholder(" no profiles — press a to add one".into())
+    } else {
+        let rows = tui.catalog.profiles.iter().map(|profile| {
+            let games = tui
+                .catalog
+                .games
+                .iter()
+                .filter(|game| game.profile == profile.name)
+                .count();
+            let issues = tui.profile_issues.get(&profile.name);
+            let worst = issues
+                .into_iter()
+                .flatten()
+                .min_by_key(|issue| match issue.severity {
+                    Severity::Error => 0,
+                    Severity::Warning => 1,
+                });
+            let (tone, text) = match worst {
+                Some(issue) if issue.severity == Severity::Error => {
+                    (Tone::Error, issue.message.clone())
+                }
+                Some(issue) => (Tone::Warning, issue.message.clone()),
+                None => (Tone::Plain, String::new()),
+            };
+            let prefix = profile
+                .prefix
+                .as_deref()
+                .map_or("-".into(), |prefix| prefix.display().to_string());
+            vec![
+                marker(tone),
+                Span::raw(profile.name.clone()),
+                Span::raw(profile.runner.as_str()),
+                Span::raw(games.to_string()),
+                Span::raw(prefix),
+                note(text, tone),
+            ]
+        });
+        Content::Table {
+            header: vec!["", "NAME", "RUNNER", "GAMES", "PREFIX", "NOTES"],
+            widths: vec![
+                Constraint::Length(1),
+                Constraint::Fill(1),
+                Constraint::Length(6),
+                Constraint::Length(5),
+                Constraint::Fill(2),
+                Constraint::Fill(2),
+            ],
+            rows: rows.collect(),
+            selected: tui.selected(),
+        }
+    };
+    frame.render_widget(
+        Panel {
+            title: "profiles".into(),
+            warning,
+            content,
+        },
+        area,
+    );
 }

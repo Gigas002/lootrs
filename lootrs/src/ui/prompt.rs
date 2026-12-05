@@ -1,26 +1,26 @@
 //! One-line text prompt (tricks verbs, execute path).
 
-use ratatui::{
-    Frame,
-    layout::Rect,
-    style::Stylize,
-    text::Line,
-    widgets::{Block, Clear, Paragraph},
+use lootrs_tui_ui::{
+    atoms::{hints::hint_line, input::input_spans},
+    molecules::dialog::Dialog,
 };
+use ratatui::{Frame, layout::Rect, text::Line};
 
 use crate::app::tui::form::Input;
 
 pub fn render(frame: &mut Frame, area: Rect, title: &str, hint: &str, input: &Input) {
-    let area = super::popup(area, 76, 6);
-    frame.render_widget(Clear, area);
     frame.render_widget(
-        Paragraph::new(vec![
-            Line::from(hint.to_owned()).dim(),
-            Line::from(super::input_spans(input)),
-            Line::raw(""),
-            Line::from("⏎ ok   Esc cancel").dim(),
-        ])
-        .block(Block::bordered().title(format!(" {title} "))),
+        Dialog::new(
+            title,
+            76,
+            6,
+            vec![
+                hint_line(hint),
+                Line::from(input_spans(input.text(), input.cursor())),
+                Line::raw(""),
+                hint_line("⏎ ok   Esc cancel"),
+            ],
+        ),
         area,
     );
 }

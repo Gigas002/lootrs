@@ -1,27 +1,26 @@
 //! Bottom lines: the last message and the keys for the current screen.
 
-use ratatui::{
-    Frame,
-    layout::{Constraint, Layout, Rect},
-    style::{Color, Style, Stylize},
-    text::Line,
-};
+use lootrs_tui_ui::{molecules::status_bar::StatusBar, tokens::theme::Tone};
+use ratatui::{Frame, layout::Rect};
 
 use crate::app::tui::{Tab, Tui};
 
 pub fn render(frame: &mut Frame, area: Rect, tui: &Tui) {
-    let [message, keys] =
-        Layout::vertical([Constraint::Length(1), Constraint::Length(1)]).areas(area);
-
-    if let Some(status) = &tui.status {
-        let style = if status.error {
-            Style::new().fg(Color::Red)
+    let message = tui.status.as_ref().map(|status| {
+        let tone = if status.error {
+            Tone::Error
         } else {
-            Style::new()
+            Tone::Plain
         };
-        frame.render_widget(Line::styled(format!(" {}", status.text), style), message);
-    }
-    frame.render_widget(Line::from(hints(tui)).dim(), keys);
+        (status.text.clone(), tone)
+    });
+    frame.render_widget(
+        StatusBar {
+            message,
+            hints: hints(tui).to_owned(),
+        },
+        area,
+    );
 }
 
 fn hints(tui: &Tui) -> &'static str {

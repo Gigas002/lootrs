@@ -1,12 +1,7 @@
 //! Key reference.
 
-use ratatui::{
-    Frame,
-    layout::Rect,
-    style::Stylize,
-    text::Line,
-    widgets::{Block, Clear, Paragraph},
-};
+use lootrs_tui_ui::molecules::help::Help;
+use ratatui::{Frame, layout::Rect};
 
 const KEYS: &[(&str, &str)] = &[
     ("Tab, 1, 2", "switch between games and profiles"),
@@ -34,20 +29,12 @@ const KEYS: &[(&str, &str)] = &[
 ];
 
 pub fn render(frame: &mut Frame, area: Rect) {
-    let height = u16::try_from(KEYS.len() + 4).unwrap_or(u16::MAX);
-    let area = super::popup(area, 64, height);
-    let mut lines: Vec<Line> = KEYS
-        .iter()
-        .map(|(keys, what)| match what.is_empty() {
-            true => Line::from(*keys).bold(),
-            false => Line::from(format!("  {keys:<14} {what}")),
-        })
-        .collect();
-    lines.push(Line::raw(""));
-    lines.push(Line::from("any key closes; files can also be edited by hand").dim());
-    frame.render_widget(Clear, area);
     frame.render_widget(
-        Paragraph::new(lines).block(Block::bordered().title(" help ")),
+        Help {
+            rows: KEYS,
+            footer: "any key closes; files can also be edited by hand",
+            width: 64,
+        },
         area,
     );
 }
