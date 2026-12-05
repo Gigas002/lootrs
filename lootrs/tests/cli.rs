@@ -203,8 +203,9 @@ fn fake_game(home: &Path) -> PathBuf {
 /// A native game `name` whose script echoes and exits 3; returns its log dir.
 ///
 /// lootrs finds running games by scanning every process of the user, and
-/// tests run in parallel, so each test that runs a game needs its own name:
-/// a game left running by one test would be "already running" in another.
+/// tests run in parallel (and test binaries too, under `scripts/stress.sh`), so
+/// each test that runs a game needs a name of its own, the process id in it: a
+/// game left running by one test would be "already running" in another.
 fn fake_game_named(home: &Path, name: &str) -> PathBuf {
     let config = home.join(".config/lootrs");
     std::fs::create_dir_all(config.join("profiles")).unwrap();
@@ -236,17 +237,15 @@ fn read_latest(logs: &Path) -> String {
 #[test]
 fn run_wait_passes_exit_code_and_logs_output() {
     let home = tempfile::tempdir().unwrap();
-    let logs = fake_game_named(home.path(), "fake-wait");
+    let name = format!("fake-wait-{}", std::process::id());
+    let logs = fake_game_named(home.path(), &name);
 
-    let output = lootrs(
-        home.path(),
-        &["run", "fake-wait", "--wait", "-q", "--", "extra"],
-    );
+    let output = lootrs(home.path(), &["run", &name, "--wait", "-q", "--", "extra"]);
 
     assert_eq!(output.status.code(), Some(3));
     let stdout = String::from_utf8(output.stdout).unwrap();
     let expected = format!(
-        "args=-a extra tag=fake-wait var=v cwd={}",
+        "args=-a extra tag={name} var=v cwd={}",
         home.path().join("game").display()
     );
     assert_eq!(stdout.trim(), expected);
@@ -261,14 +260,15 @@ fn run_wait_passes_exit_code_and_logs_output() {
 #[test]
 fn run_detached_returns_and_supervisor_finishes_log() {
     let home = tempfile::tempdir().unwrap();
-    let logs = fake_game_named(home.path(), "fake-detached");
+    let name = format!("fake-detached-{}", std::process::id());
+    let logs = fake_game_named(home.path(), &name);
 
-    let output = lootrs(home.path(), &["run", "fake-detached"]);
+    let output = lootrs(home.path(), &["run", &name]);
 
     assert!(output.status.success(), "{output:?}");
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert!(
-        stdout.starts_with("started `fake-detached` (pid "),
+        stdout.starts_with(&format!("started `{name}` (pid ")),
         "{stdout}"
     );
     assert!(stdout.contains(&logs.display().to_string()), "{stdout}");
@@ -283,7 +283,7 @@ fn run_detached_returns_and_supervisor_finishes_log() {
     }
     assert!(read_latest(&logs).contains("=== exit: code 3"));
 
-    let path = lootrs(home.path(), &["logs", "fake-detached", "--path"]);
+    let path = lootrs(home.path(), &["logs", &name, "--path"]);
     assert_eq!(
         String::from_utf8(path.stdout).unwrap().trim(),
         std::fs::canonicalize(logs.join("latest.log"))
@@ -296,10 +296,11 @@ fn run_detached_returns_and_supervisor_finishes_log() {
 #[test]
 fn run_preflight_failure_is_logged() {
     let home = tempfile::tempdir().unwrap();
-    let logs = fake_game_named(home.path(), "fake-preflight");
+    let name = format!("fake-preflight-{}", std::process::id());
+    let logs = fake_game_named(home.path(), &name);
     std::fs::remove_file(home.path().join("game/game.sh")).unwrap();
 
-    let output = lootrs(home.path(), &["run", "fake-preflight"]);
+    let output = lootrs(home.path(), &["run", &name]);
 
     assert_eq!(output.status.code(), Some(2));
     let stderr = String::from_utf8(output.stderr).unwrap();
