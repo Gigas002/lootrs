@@ -60,7 +60,7 @@ Unchanged: [README.md](../README.md).
       draw with it. Done when the frames are identical.
 - [x] 1.4 The loop with its ports in `ui/`, `screens/library` as state + view model +
       view, `widgets/`, the fakes. Done when the frames and logs are identical.
-- [ ] 1.5 The template's scripts and the `crates` gate in CI; AGENTS.md's commands; §0's
+- [x] 1.5 The template's scripts and the `crates` gate in CI; AGENTS.md's commands; §0's
       Migration pending emptied.
 
 ## Progress
@@ -73,3 +73,7 @@ Unchanged: [README.md](../README.md).
   `edit/`, `form/`, `view_model/`, `view/`); ten widgets; `testing.rs` fakes; 2112 golden
   files identical at three levels; the binary in a pty behaves as before (and as the old
   binary under the same script).
+- Before 1.5, in a commit of its own: two flaky tests (a 200 ms sleep; game names shared across parallel test
+  binaries) fixed; `scripts/stress.sh 20`: 0 failures of 140 runs.
+- 1.5: the template's scripts, the `crates` gate in CI, stripped release builds; §0 has
+  nothing pending.

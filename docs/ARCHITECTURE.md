@@ -4,27 +4,18 @@ How lootrs is structured, and what must hold before any change is committed. The
 rules, not suggestions: "must" means a reviewer (or an audit) treats a violation as a
 defect. When a rule doesn't fit, change this document in the same commit and record why in
 [`DECISIONS.md`](DECISIONS.md). The rules come from the rust template; §0 says how they map
-onto this repository, and what doesn't follow them yet.
+onto this repository.
 
 ## 0. This repository
 
-| Crate | Layer | Status | Owns |
-| ----- | ----- | ------ | ---- |
-| `liblootrs` | Domain and use cases | exists | Games, prefixes and runners (wine, umu, native), launching and supervising them, run logs, the store; headless |
-| `lootrs-tui-ui` | Design system | exists | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values |
-| `lootrs` | Frontend | exists | The binary: the CLI and, behind `tui`, the terminal UI: cli, config, settings, logger, screens (state, view model, view) and widgets |
+| Crate | Layer | Owns |
+| ----- | ----- | ---- |
+| `liblootrs` | Domain and use cases | Games, prefixes and runners (wine, umu, native), launching and supervising them, run logs, the store; headless |
+| `lootrs-tui-ui` | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values |
+| `lootrs` | Frontend | The binary: the CLI and, behind `tui`, the terminal UI: cli, config, settings, logger, screens (state, view model, view), widgets, and the loop (`ui/`) over its terminal and work ports |
 
 What each may depend on, and who owns what: [CRATES.md](CRATES.md). The crates sit at the
 repository root, not in `crates/` (§2).
-
-### Migration pending
-
-The code predates these rules; the refactor that brings it here comes next (the user,
-2026-12-05). Until it lands, this is what differs. Nothing here excuses new code from a rule:
-new code follows the rules, and a change that touches an item below moves it toward them.
-
-- **Manifests against [CRATES.md](CRATES.md)**: none break it (2026-12-06).
-- **Tooling** from the template: `scripts/gates.sh` (with the `crates` gate, `scripts/check_crates.py`), `stress.sh`, `coverage.sh` and `measure.py`. Until then, the commands in AGENTS.md.
 
 ---
 

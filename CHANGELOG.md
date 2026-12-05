@@ -14,6 +14,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- Release builds are stripped of symbols.
 - The TUI's look (its colors, the panels, dialogs, header and status lines) is a
   crate of its own, `lootrs-tui-ui`, which lootrs depends on behind `tui`;
   nothing on screen changes.

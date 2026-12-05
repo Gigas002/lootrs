@@ -14,6 +14,9 @@ version = "0.1.0"
 missing_docs = "warn"
 unsafe_code = "forbid"
 
+[profile.release]
+strip = true
+
 [workspace.dependencies]
 # Profiles (`profiles/*.toml`): the format lootrs, gaki and sruman share.
 libgameprofiles = "0.1"
