@@ -18,13 +18,19 @@ use std::{
 #[cfg(test)]
 mod tests;
 
+/// The symlink to the latest run log in each log directory.
 pub const LATEST: &str = "latest.log";
 
+/// What a run log is for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RunKind<'a> {
+    /// A game, by name.
     Game(&'a str),
+    /// A program executed in a profile, by profile name.
     Execute(&'a str),
+    /// winetricks in a profile, by profile name.
     Tricks(&'a str),
+    /// A prefix set up for a profile, by profile name.
     Init(&'a str),
 }
 
@@ -44,7 +50,9 @@ impl RunKind<'_> {
 /// A freshly created run log.
 #[derive(Debug)]
 pub struct RunLog {
+    /// The open log, for the process's output.
     pub file: File,
+    /// Where it is.
     pub path: PathBuf,
     /// Directory for runner-side logs; remove with [`remove_if_empty`] after the run.
     pub artifacts: PathBuf,

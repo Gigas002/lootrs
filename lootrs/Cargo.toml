@@ -7,6 +7,9 @@ description.workspace = true
 keywords.workspace = true
 repository.workspace = true
 
+[lints]
+workspace = true
+
 [lib]
 name = "lootrs"
 path = "src/lib.rs"

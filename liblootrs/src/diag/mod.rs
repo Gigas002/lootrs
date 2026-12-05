@@ -12,8 +12,10 @@ mod tests;
 
 const VULKAN_ICD_DIRS: [&str; 2] = ["/usr/share/vulkan/icd.d", "/etc/vulkan/icd.d"];
 
+/// What `lootrs check` reports about the system.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SystemInfo {
+    /// The kernel release (`/proc/sys/kernel/osrelease`).
     pub kernel: Option<String>,
     /// `PRETTY_NAME` from `/etc/os-release`.
     pub distro: Option<String>,
@@ -24,6 +26,7 @@ pub struct SystemInfo {
 }
 
 impl SystemInfo {
+    /// Reads it from `/proc`, `/etc/os-release`, `/dev` and the Vulkan ICD directories.
     pub fn collect() -> Self {
         let read = |path| std::fs::read_to_string(path).ok();
         Self {

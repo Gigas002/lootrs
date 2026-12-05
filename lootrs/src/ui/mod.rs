@@ -38,12 +38,14 @@ pub struct Terminal {
 }
 
 impl Terminal {
+    /// Takes over the terminal.
     pub fn enter() -> io::Result<Self> {
         Ok(Self {
             inner: ratatui::try_init()?,
         })
     }
 
+    /// Draws `tui`.
     pub fn draw(&mut self, tui: &Tui) -> io::Result<()> {
         self.inner.draw(|frame| draw(frame, tui)).map(drop)
     }

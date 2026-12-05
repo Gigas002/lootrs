@@ -31,15 +31,18 @@ pub const DLL_OVERRIDES_VAR: &str = "WINEDLLOVERRIDES";
 /// What to launch.
 #[derive(Debug, Clone, Copy)]
 pub enum Target<'a> {
+    /// A game from `games.toml`.
     Game(&'a Game),
     /// A one-off executable: a path, or a bare program name (`winecfg`, or a
     /// binary from `PATH` for native profiles).
     Execute {
+        /// The program to run.
         program: &'a Path,
     },
     /// `winetricks` in the profile's prefix. With wine, no verbs opens its GUI;
     /// umu runs the winetricks bundled with Proton and needs verbs.
     Tricks {
+        /// The verbs to pass.
         verbs: &'a [String],
     },
 }
@@ -47,7 +50,9 @@ pub enum Target<'a> {
 /// How the processes are tagged, see [`TAG_GAME`] and [`TAG_SESSION`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Tag {
+    /// A game, by name.
     Game(String),
+    /// A one-off session (execute, tricks, init), by id.
     Session(String),
 }
 
@@ -61,8 +66,10 @@ impl Tag {
     }
 }
 
+/// What a launch needs from the settings rather than the profile.
 #[derive(Debug, Clone, Copy)]
 pub struct LaunchContext<'a> {
+    /// The user's home directory.
     pub home: &'a Path,
     /// Directories from `PATH`, used to resolve runners and wrappers.
     pub search_path: &'a [PathBuf],
@@ -74,6 +81,7 @@ pub struct LaunchContext<'a> {
     pub artifacts_dir: &'a Path,
     /// Anti-cheat runtime directories from `config.toml`.
     pub battleye_runtime: Option<&'a Path>,
+    /// The Easy Anti-Cheat runtime.
     pub eac_runtime: Option<&'a Path>,
     /// Let umu update its Steam Runtime; otherwise `UMU_RUNTIME_UPDATE=0`.
     pub umu_runtime_update: bool,
@@ -85,10 +93,13 @@ pub struct LaunchContext<'a> {
 /// A fully resolved command.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LaunchSpec {
+    /// The program to execute.
     pub program: PathBuf,
+    /// Its arguments.
     pub args: Vec<OsString>,
     /// Variables set on top of the inherited environment.
     pub env: BTreeMap<String, OsString>,
+    /// The directory it runs in.
     pub cwd: PathBuf,
     /// Runner binary, for version reporting (`None` for native).
     pub runner: Option<PathBuf>,
@@ -111,6 +122,7 @@ pub(crate) const PROTON_UNSUPPORTED: &str =
 /// Every problem that prevents a launch.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LaunchError {
+    /// Each problem, as shown to the user.
     pub problems: Vec<String>,
 }
 
@@ -396,6 +408,7 @@ pub fn parse_dll_overrides(value: &str) -> BTreeMap<String, String> {
     map
 }
 
+/// `WINEDLLOVERRIDES`'s value for `map`: `dll=mode` pairs joined by `;`.
 pub fn format_dll_overrides(map: &BTreeMap<String, String>) -> String {
     map.iter()
         .map(|(dll, mode)| format!("{dll}={mode}"))
@@ -414,6 +427,7 @@ pub fn find_program(program: &Path, search_path: &[PathBuf]) -> Option<PathBuf> 
         .find(|candidate| is_executable(candidate))
 }
 
+/// Whether `path` is a file with an execute bit.
 pub fn is_executable(path: &Path) -> bool {
     path.metadata()
         .is_ok_and(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)

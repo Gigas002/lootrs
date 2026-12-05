@@ -9,8 +9,11 @@ use super::{Issue, Issues, Profile, Runner, Subject, ValidationContext};
 pub struct Game {
     /// Unique id, used by `lootrs run <name>`.
     pub name: String,
+    /// The game's executable.
     pub exe: PathBuf,
+    /// The profile it runs with, by name.
     pub profile: String,
+    /// Arguments passed to the executable.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub args: Vec<String>,
     /// Working directory; defaults to the executable's directory.

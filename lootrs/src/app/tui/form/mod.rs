@@ -24,16 +24,19 @@ pub struct Input {
 }
 
 impl Input {
+    /// An input holding `text`, the cursor at its end.
     pub fn new(text: impl Into<String>) -> Self {
         let text = text.into();
         let cursor = text.chars().count();
         Self { text, cursor }
     }
 
+    /// The text.
     pub fn text(&self) -> &str {
         &self.text
     }
 
+    /// The cursor, in chars.
     pub fn cursor(&self) -> usize {
         self.cursor
     }
@@ -78,38 +81,67 @@ impl Input {
 /// Which setting a field edits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FieldKey {
+    /// `name`.
     Name,
+    /// `exe`.
     Exe,
+    /// A game's `profile`.
     GameProfile,
+    /// `args`.
     Args,
+    /// `cwd`.
     Cwd,
+    /// A game's `game_id`.
     GameId,
+    /// `env`.
     Env,
+    /// `runner`.
     Runner,
+    /// `prefix`.
     Prefix,
+    /// `wrappers`.
     Wrappers,
+    /// `runner_args`.
     RunnerArgs,
+    /// `debug`.
     Debug,
+    /// `dxvk`.
     Dxvk,
+    /// `vkd3d`.
     Vkd3d,
+    /// `dll_overrides`.
     DllOverrides,
+    /// `wine`.
     WinePath,
+    /// `proton`.
     Proton,
+    /// `umu_run`.
     UmuRun,
+    /// umu's `game_id`.
     UmuGameId,
+    /// `store`.
     Store,
+    /// `battleye`.
     Battleye,
+    /// `eac`.
     Eac,
+    /// `shader_cache`.
     ShaderCache,
 }
 
+/// A field's value and how it is edited.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Value {
+    /// Typed text.
     Text(Input),
+    /// One of fixed options.
     Choice {
+        /// The options.
         options: Vec<String>,
+        /// The chosen one.
         selected: usize,
     },
+    /// On or off.
     Toggle(bool),
     /// Edited in a [`ListEditor`].
     List(Vec<String>),
@@ -117,15 +149,20 @@ pub enum Value {
     Map(Vec<String>),
 }
 
+/// One row of a form.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Field {
+    /// The setting it edits.
     pub key: FieldKey,
+    /// Its label.
     pub label: &'static str,
+    /// Its value.
     pub value: Value,
     /// Shown dimmed while a text field is empty.
     pub placeholder: String,
     /// Runners this setting applies to; others keep but ignore it.
     pub runners: &'static [Runner],
+    /// Shown but not editable (a name when editing).
     pub read_only: bool,
 }
 
@@ -162,31 +199,42 @@ impl Field {
     }
 }
 
+/// What a form edits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
+    /// A game.
     Game,
+    /// A profile.
     Profile,
 }
 
 /// What the form wants after a key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Outcome {
+    /// Stay open.
     Continue,
+    /// Save and close.
     Save,
+    /// Close without saving.
     Cancel,
 }
 
+/// A game or profile form.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Form {
+    /// Game or profile.
     pub kind: Kind,
     /// The name being edited; `None` when adding.
     pub original: Option<String>,
+    /// Its rows.
     pub fields: Vec<Field>,
+    /// The focused row.
     pub focus: usize,
     /// Open while editing a list or map field.
     pub editor: Option<ListEditor>,
     /// Why the last save was refused.
     pub errors: Vec<String>,
+    /// Whether anything changed.
     pub dirty: bool,
     /// Runner of each profile, to tell which game fields apply.
     profile_runners: BTreeMap<String, Runner>,
@@ -443,6 +491,7 @@ impl Form {
         }
     }
 
+    /// The form's title: `new game`, or `edit profile <name>`.
     pub fn title(&self) -> String {
         let what = match self.kind {
             Kind::Game => "game",
@@ -474,6 +523,7 @@ impl Form {
             .is_none_or(|runner| field.runners.contains(&runner))
     }
 
+    /// Applies `key`, to the list editor when one is open.
     pub fn handle_key(&mut self, key: Key) -> Outcome {
         if let Some(editor) = &mut self.editor {
             let field = &mut self.fields[self.focus];
@@ -655,8 +705,11 @@ impl Form {
 /// What a [`ListEditor`] did with a key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EditorOutcome {
+    /// Stay open.
     Continue,
+    /// The list changed.
     Changed,
+    /// Close the editor.
     Close,
 }
 
@@ -665,11 +718,13 @@ pub enum EditorOutcome {
 pub struct ListEditor {
     /// Entries are `KEY=VALUE`.
     pub map: bool,
+    /// The selected entry.
     pub selected: usize,
     /// The entry being typed, if any.
     pub input: Option<Input>,
     /// Index being edited; `None` while adding.
     editing: Option<usize>,
+    /// Why the last entry was refused.
     pub error: Option<String>,
 }
 
@@ -684,6 +739,7 @@ impl ListEditor {
         }
     }
 
+    /// Applies `key` to `items`.
     pub fn handle_key(&mut self, key: Key, items: &mut Vec<String>) -> EditorOutcome {
         if let Some(input) = &mut self.input {
             match key {

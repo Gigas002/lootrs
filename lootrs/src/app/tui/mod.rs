@@ -41,33 +41,53 @@ const LOG_LINES: usize = 200;
 /// A key press, independent of the terminal library.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Key {
+    /// A character.
     Char(char),
+    /// A character with Ctrl, lowercase.
     Ctrl(char),
+    /// Enter.
     Enter,
+    /// Escape.
     Esc,
+    /// Tab.
     Tab,
+    /// Shift-Tab.
     BackTab,
+    /// Backspace.
     Backspace,
+    /// Delete.
     Delete,
+    /// Up.
     Up,
+    /// Down.
     Down,
+    /// Left.
     Left,
+    /// Right.
     Right,
+    /// Home.
     Home,
+    /// End.
     End,
+    /// Page Up.
     PageUp,
+    /// Page Down.
     PageDown,
 }
 
+/// The two lists.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tab {
+    /// The games.
     Games,
+    /// The profiles.
     Profiles,
 }
 
 /// Live processes of one game or session.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Running {
+    /// How many processes.
     pub procs: usize,
     /// Distinct command names, wine infrastructure left out.
     pub commands: Vec<String>,
@@ -93,88 +113,159 @@ pub fn summarize(processes: &[Process]) -> BTreeMap<Owner, Running> {
 /// Work that runs on a background thread; its result comes back as a message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Job {
-    Run { game: String, debug: bool },
-    Execute { profile: String, program: PathBuf },
-    Stop { game: String },
+    /// Launch a game.
+    Run {
+        /// The game.
+        game: String,
+        /// With verbose runner logging.
+        debug: bool,
+    },
+    /// Run a program once with a profile.
+    Execute {
+        /// The profile.
+        profile: String,
+        /// The program.
+        program: PathBuf,
+    },
+    /// Stop a game.
+    Stop {
+        /// The game.
+        game: String,
+    },
+    /// Kill everything lootrs started.
     Killall,
 }
 
 /// Commands that take over the terminal; the TUI comes back afterwards.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Foreground {
-    Init { profile: String },
-    Tricks { profile: String, verbs: Vec<String> },
-    Pager { path: PathBuf },
+    /// Create or update a profile's prefix.
+    Init {
+        /// The profile.
+        profile: String,
+    },
+    /// winetricks in a profile's prefix.
+    Tricks {
+        /// The profile.
+        profile: String,
+        /// The verbs.
+        verbs: Vec<String>,
+    },
+    /// A log in `$PAGER`.
+    Pager {
+        /// The log.
+        path: PathBuf,
+    },
 }
 
+/// What a key asks the loop to do.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Effect {
+    /// Leave the TUI.
     Quit,
+    /// Start background work.
     Job(Job),
+    /// Hand the terminal to a command.
     Foreground(Foreground),
 }
 
 /// What a confirmation dialog confirms.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Pending {
+    /// Delete a game, by name.
     DeleteGame(String),
+    /// Delete a profile, by name.
     DeleteProfile(String),
+    /// Kill everything lootrs started.
     Killall,
+    /// Close the form, losing its changes.
     DiscardForm,
 }
 
 /// What a text prompt asks for.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PromptFor {
-    Tricks { profile: String },
-    Execute { profile: String },
+    /// winetricks verbs for a profile.
+    Tricks {
+        /// The profile.
+        profile: String,
+    },
+    /// A program to execute with a profile.
+    Execute {
+        /// The profile.
+        profile: String,
+    },
 }
 
+/// A dialog over the lists.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Modal {
+    /// The key reference.
     Help,
+    /// A yes/no question.
     Confirm {
+        /// The question.
         message: String,
+        /// What yes does.
         pending: Pending,
     },
+    /// A one-line text prompt.
     Prompt {
+        /// Its title.
         title: String,
+        /// What to type.
         hint: String,
+        /// What was typed.
         input: form::Input,
+        /// What the text is for.
         purpose: PromptFor,
     },
 }
 
+/// The status line's message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Status {
+    /// The message.
     pub text: String,
+    /// Whether it reports a failure.
     pub error: bool,
 }
 
 /// The tail of the selected game's (or profile's) latest run log.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct LogPane {
+    /// The log; `None` before any run.
     pub path: Option<PathBuf>,
+    /// Its last lines.
     pub lines: Vec<String>,
 }
 
+/// The TUI's state: what is loaded, selected, running and open.
 pub struct Tui {
+    /// The settings it started with.
     pub settings: Settings,
+    /// The games and profiles on disk.
     pub catalog: Catalog,
     /// Validation issues per game and per profile, from the last load.
     pub game_issues: BTreeMap<String, Vec<Issue>>,
+    /// Validation issues per profile.
     pub profile_issues: BTreeMap<String, Vec<Issue>>,
     /// Modification times at load, to refuse overwriting hand edits.
     mtimes: BTreeMap<PathBuf, Option<SystemTime>>,
+    /// The list shown.
     pub tab: Tab,
     selected: [usize; 2],
+    /// What runs, from the last scan.
     pub running: BTreeMap<Owner, Running>,
     /// Shown when `Some`.
     pub log: Option<LogPane>,
+    /// The last message.
     pub status: Option<Status>,
     /// Background jobs still running.
     pub jobs: usize,
+    /// The open form.
     pub form: Option<Form>,
+    /// The open dialog.
     pub modal: Option<Modal>,
 }
 
@@ -183,6 +274,7 @@ fn mtime(path: &Path) -> Option<SystemTime> {
 }
 
 impl Tui {
+    /// Loads the config directory and validates it.
     pub fn new(settings: Settings) -> Self {
         let mut tui = Self {
             settings,
@@ -247,6 +339,7 @@ impl Tui {
         self.refresh_log();
     }
 
+    /// The selected row of the shown list.
     pub fn selected(&self) -> usize {
         self.selected[self.tab as usize]
     }
@@ -268,16 +361,19 @@ impl Tui {
         self.select(self.selected().saturating_add_signed(delta));
     }
 
+    /// The selected game.
     pub fn selected_game(&self) -> Option<&liblootrs::model::Game> {
         self.catalog.games.get(self.selected[Tab::Games as usize])
     }
 
+    /// The selected profile.
     pub fn selected_profile(&self) -> Option<&liblootrs::model::Profile> {
         self.catalog
             .profiles
             .get(self.selected[Tab::Profiles as usize])
     }
 
+    /// Whether `game` has live processes.
     pub fn is_running(&self, game: &str) -> bool {
         self.running.contains_key(&Owner::Game(game.to_owned()))
     }
@@ -301,6 +397,7 @@ impl Tui {
         self.refresh_log();
     }
 
+    /// A background job finished: its message, or its error.
     pub fn on_job_done(&mut self, result: Result<String, String>) {
         self.jobs = self.jobs.saturating_sub(1);
         match result {
@@ -341,6 +438,7 @@ impl Tui {
         self.log = Some(LogPane { path, lines });
     }
 
+    /// Applies `key`; returns what the loop should do.
     pub fn handle_key(&mut self, key: Key) -> Option<Effect> {
         if key == Key::Ctrl('c') {
             return Some(Effect::Quit);

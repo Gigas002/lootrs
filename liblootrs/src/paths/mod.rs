@@ -11,8 +11,10 @@ mod tests;
 /// Directory name used under every XDG base directory.
 pub const APP_NAME: &str = "lootrs";
 
+/// Why the directories can't be resolved.
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum PathsError {
+    /// No usable `HOME`.
     #[error("HOME is not set or is not an absolute path")]
     NoHome,
 }
@@ -20,6 +22,7 @@ pub enum PathsError {
 /// XDG base directories, with the spec's fallbacks applied.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct XdgDirs {
+    /// `$HOME`.
     pub home: PathBuf,
     /// `$XDG_CONFIG_HOME`, fallback `~/.config`.
     pub config_home: PathBuf,
@@ -66,6 +69,7 @@ pub struct AppDirs {
 }
 
 impl AppDirs {
+    /// lootrs's directories under the XDG ones.
     pub fn new(xdg: &XdgDirs) -> Self {
         let state = xdg.state_home.join(APP_NAME);
 
