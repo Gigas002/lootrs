@@ -1,9 +1,13 @@
 //! Key reference.
 
 use lootrs_tui_ui::molecules::help::Help;
-use ratatui::{Frame, layout::Rect};
+use ratatui::{buffer::Buffer, layout::Rect, widgets::Widget};
 
-const KEYS: &[(&str, &str)] = &[
+#[cfg(test)]
+mod tests;
+
+/// Every key, by section.
+pub const KEYS: &[(&str, &str)] = &[
     ("Tab, 1, 2", "switch between games and profiles"),
     ("↑↓ j k, g G", "move"),
     ("l / L", "toggle the log pane / open the log in $PAGER"),
@@ -28,13 +32,12 @@ const KEYS: &[(&str, &str)] = &[
     ("Ctrl-S / Esc", "save / cancel"),
 ];
 
-pub fn render(frame: &mut Frame, area: Rect) {
-    frame.render_widget(
-        Help {
-            rows: KEYS,
-            footer: "any key closes; files can also be edited by hand",
-            width: 64,
-        },
-        area,
-    );
+/// Draws the key reference over the screen `area`.
+pub fn render(area: Rect, buf: &mut Buffer) {
+    Help {
+        rows: KEYS,
+        footer: "any key closes; files can also be edited by hand",
+        width: 64,
+    }
+    .render(area, buf);
 }

@@ -1,6 +1,11 @@
 use std::{collections::HashMap, ffi::OsString, io::Write};
 
-use liblootrs::process::{Process, Tags};
+use std::time::Duration;
+
+use liblootrs::{
+    model::Runner,
+    process::{Process, Tags},
+};
 
 use super::*;
 use crate::settings::CliOverrides;
@@ -20,7 +25,7 @@ const NATIVE: &str = "name = \"n\"\nrunner = \"native\"\n";
 const WINE: &str = "name = \"w\"\nrunner = \"wine\"\nprefix = \"/pfx/w\"\n";
 
 /// A config dir with games `a` and `b` (native profile `n`) and wine profile `w`.
-fn fixture() -> (tempfile::TempDir, Tui) {
+fn fixture() -> (tempfile::TempDir, LibraryScreen) {
     let dir = tempfile::tempdir().unwrap();
     let config = dir.path().join("config");
     std::fs::create_dir_all(config.join("profiles")).unwrap();
@@ -32,11 +37,11 @@ fn fixture() -> (tempfile::TempDir, Tui) {
          [[game]]\nname = \"b\"\nexe = \"/bin/sh\"\nprofile = \"n\"\n",
     )
     .unwrap();
-    let tui = Tui::new(settings(dir.path()));
+    let tui = LibraryScreen::new(settings(dir.path()));
     (dir, tui)
 }
 
-fn press(tui: &mut Tui, keys: &[Key]) -> Option<Effect> {
+fn press(tui: &mut LibraryScreen, keys: &[Key]) -> Option<Effect> {
     let mut last = None;
     for key in keys {
         last = tui.handle_key(*key);
@@ -44,7 +49,7 @@ fn press(tui: &mut Tui, keys: &[Key]) -> Option<Effect> {
     last
 }
 
-fn type_text(tui: &mut Tui, text: &str) {
+fn type_text(tui: &mut LibraryScreen, text: &str) {
     for c in text.chars() {
         tui.handle_key(Key::Char(c));
     }
@@ -60,7 +65,7 @@ fn running(game: &str) -> BTreeMap<Owner, Running> {
     )])
 }
 
-fn status(tui: &Tui) -> (&str, bool) {
+fn status(tui: &LibraryScreen) -> (&str, bool) {
     let status = tui.status.as_ref().expect("a status message");
     (status.text.as_str(), status.error)
 }
@@ -286,7 +291,7 @@ fn edit_and_rename_game() {
 #[test]
 fn add_game_needs_a_profile() {
     let dir = tempfile::tempdir().unwrap();
-    let mut tui = Tui::new(settings(dir.path()));
+    let mut tui = LibraryScreen::new(settings(dir.path()));
 
     tui.handle_key(Key::Char('a'));
 
@@ -322,7 +327,7 @@ fn hand_edits_are_not_overwritten() {
 fn broken_games_file_is_never_overwritten() {
     let (dir, _) = fixture();
     std::fs::write(dir.path().join("config/games.toml"), "[[game]\n").unwrap();
-    let mut tui = Tui::new(settings(dir.path()));
+    let mut tui = LibraryScreen::new(settings(dir.path()));
     assert!(status(&tui).1, "load errors are reported");
 
     press(&mut tui, &[Key::Char('a')]);
@@ -450,7 +455,7 @@ fn profiles_of_other_tools_are_not_edited() {
         "name = \"q\"\nrunner = \"slr\"\n[slr]\nruntime = \"sniper\"\n",
     )
     .unwrap();
-    let mut tui = Tui::new(settings(dir.path()));
+    let mut tui = LibraryScreen::new(settings(dir.path()));
     // Profiles sort n, p, q, w.
     press(&mut tui, &[Key::Char('2'), Key::Down]);
     assert_eq!(tui.selected_profile().unwrap().name, "p");

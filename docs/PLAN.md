@@ -36,7 +36,7 @@ Unchanged: [README.md](../README.md).
 | lootrs-tui-ui | `atoms/` | A text input with its cursor, a hint line, a marker, a centred popup area |
 | lootrs-tui-ui | `molecules/` | The header, the status lines, a bordered panel (a table, lines or a placeholder), a dialog, the key reference |
 | lootrs | `cli/`, `config/`, `settings/`, `logger/`, `app/commands`, `app/supervisor` | As today |
-| lootrs | `ui/` | The loop over the key, background and terminal ports (feature `tui`) |
+| lootrs | `ui/` | The loop over the terminal and work ports (feature `tui`) |
 | lootrs | `screens/library/` | State and keys (the effects they ask for); `form/`; `view_model/`; `view/` |
 | lootrs | `widgets/` | The tables, the log pane, the header, the status lines, the form, the list editor, the dialogs |
 | lootrs | `app/` | The commands, and the TUI's start-up with the real ports |
@@ -58,7 +58,7 @@ Unchanged: [README.md](../README.md).
       crate READMEs.
 - [x] 1.3 `lootrs-tui-ui`: tokens, atoms, molecules, each tested on its own; the views
       draw with it. Done when the frames are identical.
-- [ ] 1.4 The loop with its ports in `ui/`, `screens/library` as state + view model +
+- [x] 1.4 The loop with its ports in `ui/`, `screens/library` as state + view model +
       view, `widgets/`, the fakes. Done when the frames and logs are identical.
 - [ ] 1.5 The template's scripts and the `crates` gate in CI; AGENTS.md's commands; §0's
       Migration pending emptied.
@@ -69,3 +69,7 @@ Unchanged: [README.md](../README.md).
 - 1.2 c679f1b: 350 public items documented; crate READMEs.
 - 1.3: `lootrs-tui-ui` with 18 tests; the frames and logs are identical at three feature
   levels (`tui` alone, the defaults with `tui`, all features).
+- 1.4: `ui::run` over the `Terminal` and `Work` ports; `screens/library` (state, `keys/`,
+  `edit/`, `form/`, `view_model/`, `view/`); ten widgets; `testing.rs` fakes; 2112 golden
+  files identical at three levels; the binary in a pty behaves as before (and as the old
+  binary under the same script).

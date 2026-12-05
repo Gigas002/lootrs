@@ -74,3 +74,16 @@ is the one screen of its kind. 2112 golden files stayed identical through the mo
 feature level. **Alternatives**: a form molecule (one user; its fields are lootrs's own).
 **Cost**: a new list shape (a tree, say) needs a new `Content`.
 
+### The TUI loop's ports: the terminal and the work done elsewhere
+
+**Decision** (2026-12-06): `ui::run` drives the library screen through two ports: the
+`Terminal` (draw, wait for a key up to a timeout, hand itself to a foreground command) and
+`Work` (start a job, the updates reported since the last turn: scans and finished jobs,
+run a foreground command). The real ones are in `app::tui` (crossterm; a scan thread and a
+thread per job); the fakes in `testing.rs` press scripted keys and record jobs. **Why**:
+the loop's order (draw, key, effect, updates) is tested without a terminal, processes or
+waiting. **Alternatives**: a clock port for the scan interval (the scan thread owns it, and
+the loop never waits on it); one port per source (scans, jobs, foreground commands: three
+fakes where one records all). **Cost**: a fake `Work` reports all its updates on the first
+turn.
+
