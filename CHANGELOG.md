@@ -14,6 +14,8 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- Dependencies updated within their versions (jiff 1.1); dependabot groups its
+  updates into one weekly pull request.
 - libgameprofiles comes from crates.io (`0.1`) instead of its git master
   branch; dependencies updated.
 - The profile model, its validation and profile loading and saving moved to
