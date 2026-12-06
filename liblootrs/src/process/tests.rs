@@ -254,11 +254,8 @@ fn lock_is_private_and_exclusive() {
         rustix::fs::flock(&other, rustix::fs::FlockOperation::NonBlockingLockExclusive).is_err()
     );
     drop(held);
-    // Retried: a test forking in parallel holds a copy of the descriptor
-    // until its child execs (the file is close-on-exec).
-    let deadline = Instant::now() + Duration::from_secs(1);
-    while rustix::fs::flock(&other, rustix::fs::FlockOperation::NonBlockingLockExclusive).is_err() {
-        assert!(Instant::now() < deadline, "the lock was not released");
-        thread::sleep(Duration::from_millis(10));
-    }
+    // Blocking: a test forking in parallel holds a copy of the descriptor until its child
+    // execs (the file is close-on-exec), so the lock comes free then, not at once.
+    rustix::fs::flock(&other, rustix::fs::FlockOperation::LockExclusive)
+        .expect("the lock is released");
 }
