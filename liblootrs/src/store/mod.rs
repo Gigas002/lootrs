@@ -19,7 +19,9 @@ use crate::model::{self, Game, Issue, Profile, Severity, Subject, ValidationCont
 #[cfg(test)]
 mod tests;
 
+/// The games file in the config directory.
 pub const GAMES_FILE: &str = "games.toml";
+/// The profiles directory in the config directory.
 pub const PROFILES_DIR: &str = "profiles";
 
 /// Why a file couldn't be loaded or written: libgameprofiles' store error,
@@ -36,6 +38,7 @@ struct GamesFile {
 /// Everything loaded from a config directory.
 #[derive(Debug, Default)]
 pub struct Catalog {
+    /// In file order.
     pub games: Vec<Game>,
     /// Sorted by name.
     pub profiles: Vec<Profile>,
@@ -66,10 +69,12 @@ impl Catalog {
         catalog
     }
 
+    /// The game called `name`.
     pub fn game(&self, name: &str) -> Option<&Game> {
         self.games.iter().find(|game| game.name == name)
     }
 
+    /// The profile called `name`.
     pub fn profile(&self, name: &str) -> Option<&Profile> {
         self.profiles.iter().find(|profile| profile.name == name)
     }
@@ -142,14 +147,17 @@ impl Catalog {
     }
 }
 
+/// `games.toml` in `config_dir`.
 pub fn games_path(config_dir: &Path) -> PathBuf {
     config_dir.join(GAMES_FILE)
 }
 
+/// The profiles directory in `config_dir`.
 pub fn profiles_dir(config_dir: &Path) -> PathBuf {
     config_dir.join(PROFILES_DIR)
 }
 
+/// The file of the profile `name` in `config_dir`.
 pub fn profile_path(config_dir: &Path, name: &str) -> PathBuf {
     profiles::path(&profiles_dir(config_dir), name)
 }

@@ -30,6 +30,7 @@ use crate::paths;
 #[cfg(test)]
 mod tests;
 
+/// The file in a prefix that records what lootrs set up.
 pub const STATE_FILE: &str = ".lootrs.toml";
 
 /// Where each architecture directory of a DXVK/VKD3D release goes.
@@ -45,8 +46,10 @@ pub struct PrefixState {
     /// lootrs version that last wrote the state.
     #[serde(default)]
     pub lootrs: String,
+    /// DXVK, when linked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dxvk: Option<Linked>,
+    /// VKD3D-Proton, when linked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vkd3d: Option<Linked>,
 }
@@ -54,18 +57,23 @@ pub struct PrefixState {
 /// One linked component.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Linked {
+    /// The release directory the links point into.
     pub source: PathBuf,
     /// Symlinks lootrs created, relative to the prefix.
     pub links: Vec<PathBuf>,
 }
 
+/// A DLL set lootrs links into prefixes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Component {
+    /// DXVK (Direct3D 9–11 on Vulkan).
     Dxvk,
+    /// VKD3D-Proton (Direct3D 12 on Vulkan).
     Vkd3d,
 }
 
 impl Component {
+    /// Its name, as shown.
     pub fn name(self) -> &'static str {
         match self {
             Self::Dxvk => "DXVK",
@@ -77,12 +85,17 @@ impl Component {
 /// Everything [`ensure_wine`] needs; paths are absolute.
 #[derive(Debug, Clone)]
 pub struct WineSetup<'a> {
+    /// The prefix.
     pub prefix: &'a Path,
+    /// The `wine` binary.
     pub wine: &'a Path,
+    /// The `wineserver` beside it, to wait for.
     pub wineserver: Option<&'a Path>,
     /// Env for `wineboot` (prefix vars, plus lootrs tags).
     pub env: &'a BTreeMap<String, OsString>,
+    /// The DXVK release to link.
     pub dxvk: Option<&'a Path>,
+    /// The VKD3D-Proton release to link.
     pub vkd3d: Option<&'a Path>,
     /// Directory for per-prefix lock files.
     pub lock_dir: &'a Path,
@@ -91,7 +104,9 @@ pub struct WineSetup<'a> {
 /// Everything [`ensure_umu`] needs; paths are absolute.
 #[derive(Debug, Clone)]
 pub struct UmuSetup<'a> {
+    /// The prefix.
     pub prefix: &'a Path,
+    /// The `umu-run` binary.
     pub umu_run: &'a Path,
     /// Env for `umu-run createprefix` (`PROTONPATH` and friends, plus lootrs tags).
     pub env: &'a BTreeMap<String, OsString>,
@@ -102,6 +117,7 @@ pub struct UmuSetup<'a> {
 /// What [`ensure_wine`] or [`ensure_umu`] did.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Report {
+    /// Whether the prefix was created now.
     pub created: bool,
     /// One line per change, e.g. "linked DXVK from /opt/dxvk (5 DLLs)".
     pub changes: Vec<String>,
@@ -111,24 +127,46 @@ pub struct Report {
     pub state: PrefixState,
 }
 
+/// Why a prefix couldn't be set up.
 #[derive(Debug, thiserror::Error)]
 pub enum PrefixError {
+    /// A file or directory couldn't be read or written.
     #[error("{context}: {source}")]
-    Io { context: String, source: io::Error },
+    Io {
+        /// What was being done, naming the path.
+        context: String,
+        /// Why it failed.
+        source: io::Error,
+    },
 
+    /// `wineboot` or `umu-run createprefix` failed.
     #[error("creating the prefix failed ({command}: {status}):\n{output}")]
     Create {
+        /// The command that ran.
         command: &'static str,
+        /// How it ended.
         status: String,
+        /// What it printed.
         output: String,
     },
 
+    /// A DXVK or VKD3D-Proton directory without the DLLs it should hold.
     #[error("{} directory {} has no x64/*.dll", component.name(), dir.display())]
-    NoDlls { component: Component, dir: PathBuf },
+    NoDlls {
+        /// Which component.
+        component: Component,
+        /// The directory given for it.
+        dir: PathBuf,
+    },
 
+    /// Games are running in the prefix, so its DLLs can't change now.
     #[error("prefix {} is in use; stop the games running in it before changing DXVK/VKD3D", prefix.display())]
-    Busy { prefix: PathBuf },
+    Busy {
+        /// The prefix.
+        prefix: PathBuf,
+    },
 
+    /// The runner can't be found or used.
     #[error("{0}")]
     Runner(String),
 }
@@ -136,8 +174,11 @@ pub enum PrefixError {
 /// Inputs for [`ensure`] that come from settings rather than the profile.
 #[derive(Debug, Clone, Copy)]
 pub struct EnsureContext<'a> {
+    /// The user's home directory.
     pub home: &'a Path,
+    /// Directories from `PATH`, to find the runner.
     pub search_path: &'a [PathBuf],
+    /// Directory for per-prefix lock files.
     pub lock_dir: &'a Path,
     /// lootrs tags for the processes started during setup.
     pub tags: &'a BTreeMap<String, OsString>,

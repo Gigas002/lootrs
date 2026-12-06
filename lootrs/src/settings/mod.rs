@@ -15,16 +15,23 @@ use crate::config::{self, ConfigError, LogLevel};
 #[cfg(test)]
 mod tests;
 
+/// Logs kept per game or profile, and daily app logs, by default.
 pub const DEFAULT_LOG_KEEP: usize = 10;
+/// Seconds `stop` waits before killing, by default.
 pub const DEFAULT_STOP_TIMEOUT_SECS: u64 = 5;
+/// The pager without `$PAGER`.
 pub const DEFAULT_PAGER: &str = "less";
 
 /// Values taken from the command line, already converted from `clap` types.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CliOverrides {
+    /// `--config-dir`.
     pub config_dir: Option<PathBuf>,
+    /// `--log-dir`.
     pub log_dir: Option<PathBuf>,
+    /// `--log-level`, `-v` or `-q`.
     pub log_level: Option<LogLevel>,
+    /// The subcommand.
     pub action: Action,
 }
 
@@ -34,48 +41,79 @@ pub enum Action {
     /// Open the TUI (only reachable with the `tui` feature).
     #[default]
     Tui,
+    /// `run`: launch a game.
     Run {
+        /// The game.
         game: String,
+        /// Detached, waiting, or the supervisor itself.
         mode: LaunchMode,
+        /// Verbose runner logging.
         debug: bool,
+        /// Appended to the game's arguments.
         args: Vec<String>,
     },
+    /// `stop`: stop a game.
     Stop {
+        /// The game.
         game: String,
     },
+    /// `killall`: kill what lootrs started.
     Killall {
+        /// Any wine or Proton process of the user too.
         everything: bool,
+        /// Don't ask first.
         yes: bool,
     },
+    /// `init`: create or update a prefix.
     Init {
+        /// The profile.
         profile: String,
     },
+    /// `tricks`: winetricks in a prefix.
     Tricks {
+        /// The profile.
         profile: String,
+        /// The verbs; none opens the GUI.
         verbs: Vec<String>,
     },
+    /// `execute`: run a program once with a profile.
     Execute {
+        /// The profile.
         profile: String,
         /// Absolute when given as a path; bare names (`winecfg`) stay as they are.
         target: PathBuf,
+        /// Detached, waiting, or the supervisor itself.
         mode: LaunchMode,
+        /// Verbose runner logging.
         debug: bool,
+        /// The program's arguments.
         args: Vec<String>,
     },
+    /// `list`: the games.
     List {
+        /// Print JSON.
         json: bool,
     },
+    /// `profiles`: the profiles.
     Profiles {
+        /// Print JSON.
         json: bool,
     },
+    /// `status`: what is running.
     Status {
+        /// Print JSON.
         json: bool,
     },
+    /// `check`: validate without launching.
     Check {
+        /// What to check.
         target: CheckTarget,
     },
+    /// `logs`: a game's latest run log.
     Logs {
+        /// The game.
         game: String,
+        /// Print its path instead of opening it.
         path_only: bool,
     },
 }
@@ -92,12 +130,15 @@ pub enum LaunchMode {
     Supervised,
 }
 
+/// What `check` validates.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub enum CheckTarget {
     /// Everything in `games.toml` and `profiles/`.
     #[default]
     All,
+    /// One game, by name.
     Game(String),
+    /// One profile, by name.
     Profile(String),
 }
 
@@ -121,37 +162,51 @@ impl Action {
     }
 }
 
+/// Everything an invocation needs, resolved once in `main`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Settings {
+    /// The directories.
     pub dirs: Dirs,
     /// Absolute directories from `PATH`, for resolving runners and wrappers.
     pub search_path: Vec<PathBuf>,
+    /// The app log.
     pub logging: Logging,
+    /// How long `stop` waits before killing.
     pub stop_timeout: Duration,
+    /// Let umu update its Steam Runtime.
     pub umu_runtime_update: bool,
     /// `UMU_FOLDERS_PATH` for umu profiles: where umu finds its runtime.
     pub umu_folders: Option<PathBuf>,
+    /// The anti-cheat runtimes.
     pub anticheat: AnticheatRuntimes,
     /// `$PAGER` (may include arguments), `less` by default; the TUI opens logs with it.
     pub pager: String,
+    /// What to do.
     pub action: Action,
     /// Problems in `config.toml` that didn't stop it from loading; `main`
     /// logs them once logging is set up.
     pub warnings: Vec<String>,
 }
 
+/// The directories lootrs uses, absolute.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Dirs {
+    /// `$HOME`.
     pub home: PathBuf,
     /// Holds `config.toml`, `games.toml` and `profiles/`.
     pub config: PathBuf,
+    /// Locks.
     pub runtime: PathBuf,
+    /// Where new prefixes are suggested.
     pub prefix_root: PathBuf,
 }
 
+/// The app log's settings.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Logging {
+    /// How much it records.
     pub level: LogLevel,
+    /// Where app and run logs go.
     pub dir: PathBuf,
     /// Run logs per game/profile, and daily app logs, to keep.
     pub keep: usize,
@@ -159,29 +214,45 @@ pub struct Logging {
     pub stderr: bool,
 }
 
+/// Anti-cheat runtime directories from `config.toml`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct AnticheatRuntimes {
+    /// BattlEye's.
     pub battleye: Option<PathBuf>,
+    /// Easy Anti-Cheat's.
     pub eac: Option<PathBuf>,
 }
 
+/// Why the settings couldn't be resolved.
 #[derive(Debug, thiserror::Error)]
 pub enum SettingsError {
+    /// The XDG directories couldn't be resolved.
     #[error(transparent)]
     Paths(#[from] PathsError),
 
+    /// `config.toml` couldn't be loaded.
     #[error(transparent)]
     Config(#[from] ConfigError),
 
+    /// A path couldn't be made absolute.
     #[error("failed to resolve {}: {source}", path.display())]
     Absolute {
+        /// The path.
         path: PathBuf,
+        /// Why.
         source: std::io::Error,
     },
 
+    /// A path in `config.toml` is relative.
     #[error("config.toml: `{key}` must be an absolute path (or start with `~`), got {}", path.display())]
-    RelativePath { key: &'static str, path: PathBuf },
+    RelativePath {
+        /// The key.
+        key: &'static str,
+        /// The value given.
+        path: PathBuf,
+    },
 
+    /// `log_keep` is 0.
     #[error("config.toml: `log_keep` must be at least 1")]
     LogKeep,
 }

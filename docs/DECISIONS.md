@@ -1,0 +1,89 @@
+# Decisions
+
+Why lootrs is the way it is. One entry per decision: dependencies above all
+(ARCHITECTURE.md §10.2), but also layouts, formats and trade-offs a newcomer would
+question. Newest last. When a decision is reversed, add a new entry and point the old one
+to it; don't delete history.
+
+Format:
+
+```markdown
+## <YYYY-MM-DD> <short title>
+
+**Decision**: <what>. **Why**: <the reason, the constraint>. **Alternatives**: <what else
+was considered, and why not>. **Cost**: <weight, binary size, lock-in>, if any.
+```
+
+---
+
+## 2026-12-05 The target architecture, from the rust template
+
+### Layers and crate rules
+
+**Decision** (the user, through the QA selector): lootrs follows the rust template's
+layers (ARCHITECTURE.md §1.1): `liblootrs` holds the domain and the use cases together
+(one frontend shares them, so a separate use-case crate would add nothing yet); the look
+is the design system `lootrs-tui-ui`. The crate rules are [CRATES.md](CRATES.md), checked
+by the template's `scripts/check_crates.py`; the crates stay at the repository root and
+keep their names. **Why**: the frontends only read input and draw, so behaviour is the
+same everywhere and tested without a UI; the compiler enforces the boundaries.
+**Alternatives**: moving every crate into `crates/` (path churn for CI and packaging), a
+use-case crate in every repository (busywork for one frontend). **Cost**: the refactor in
+ARCHITECTURE.md §0.
+
+### UI: design system, screens as state + view model + view
+
+**Decision** (the user): the UI's look lives in its own design system crate (tokens, atoms,
+molecules; plain values, no domain), and each screen is state, a pure view model and a pure
+view; widgets are props and render (ARCHITECTURE.md §4.1). **Why**: what a screen says is
+tested without a terminal, its layout from a view model built by hand; the look is set in
+one place. **Alternatives**: a design-system module inside the frontend (nothing stops
+domain types leaking in), draw functions reading state directly (every test through the
+screen).
+
+### Fakes at ports, no mock library
+
+**Decision**: what tests can't use for real (time, input, a terminal, a service) sits behind
+a port with a hand-written fake (ARCHITECTURE.md §7.7). **Why**: mocks pin how code works
+inside and break on every refactor; fakes are asserted on results.
+
+### Questions through the QA selector, up front
+
+**Decision** (the user): agents ask every open question before a job, in the question
+selector, each option with its pros and cons, the recommended one first (AGENTS.md rule
+9); a point enters the docs only once agreed there (rule 12). **Why**: the user decides
+what matters once, with the trade-offs in view, instead of finding a guess in the code.
+
+### Dependabot: one grouped pull request
+
+**Decision** (the user): dependabot groups every Cargo update, majors included, into one
+weekly pull request, and every GitHub Actions update into another. **Why**: one pull
+request a week to review, and the lockfile moves as a whole. **Alternatives**: majors in
+pull requests of their own (more pull requests). **Cost**: a major that breaks the build
+holds the whole group until it's fixed in that pull request.
+
+### lootrs-tui-ui: a panel, a dialog and the header as widgets
+
+**Decision** (2026-12-06): lootrs's design system draws whole pieces as `ratatui` widgets:
+a bordered `Panel` (a table with a selected row, lines, or a placeholder, a warning in its
+bottom border), a centred `Dialog`, the key reference, the header and the status lines;
+its atoms are spans (a text input with its cursor, a row's marker and note) and a centred
+area. The form and its list editor stay in the frontend, drawn with the tokens and atoms.
+**Why**: every list, the log and every dialog of lootrs is one of those shapes; the form
+is the one screen of its kind. 2112 golden files stayed identical through the move at each
+feature level. **Alternatives**: a form molecule (one user; its fields are lootrs's own).
+**Cost**: a new list shape (a tree, say) needs a new `Content`.
+
+### The TUI loop's ports: the terminal and the work done elsewhere
+
+**Decision** (2026-12-06): `ui::run` drives the library screen through two ports: the
+`Terminal` (draw, wait for a key up to a timeout, hand itself to a foreground command) and
+`Work` (start a job, the updates reported since the last turn: scans and finished jobs,
+run a foreground command). The real ones are in `app::tui` (crossterm; a scan thread and a
+thread per job); the fakes in `testing.rs` press scripted keys and record jobs. **Why**:
+the loop's order (draw, key, effect, updates) is tested without a terminal, processes or
+waiting. **Alternatives**: a clock port for the scan interval (the scan thread owns it, and
+the loop never waits on it); one port per source (scans, jobs, foreground commands: three
+fakes where one records all). **Cost**: a fake `Work` reports all its updates on the first
+turn.
+

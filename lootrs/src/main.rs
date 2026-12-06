@@ -1,3 +1,5 @@
+//! The lootrs command: parses the command line, resolves the settings, sets up logging and runs the app.
+
 use std::process::ExitCode;
 
 use clap::Parser;

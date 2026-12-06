@@ -21,16 +21,21 @@ mod tests;
 
 /// App log files are `lootrs.<date>.log` in the log directory.
 pub const FILE_PREFIX: &str = "lootrs";
+/// App log files' extension.
 pub const FILE_SUFFIX: &str = "log";
 
+/// Why logging couldn't be set up.
 #[derive(Debug, thiserror::Error)]
 pub enum LoggerError {
+    /// The log directory couldn't be created.
     #[error("failed to create log directory: {0}")]
     CreateDir(#[source] io::Error),
 
+    /// The log file couldn't be opened.
     #[error(transparent)]
     Appender(#[from] InitError),
 
+    /// A subscriber was already installed.
     #[error(transparent)]
     SetGlobal(#[from] tracing::subscriber::SetGlobalDefaultError),
 }
@@ -84,6 +89,7 @@ pub fn stderr_filter(level: LogLevel) -> LevelFilter {
     }
 }
 
+/// The `tracing` filter for `level`.
 pub fn level_filter(level: LogLevel) -> LevelFilter {
     match level {
         LogLevel::Error => LevelFilter::ERROR,

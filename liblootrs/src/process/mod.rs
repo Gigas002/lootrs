@@ -54,6 +54,7 @@ const POLL_INTERVAL: Duration = Duration::from_millis(100);
 /// What a tagged process belongs to.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Owner {
+    /// A game, by name.
     Game(String),
     /// `execute:<profile>:<stamp>`, `tricks:...`, `init:...`.
     Session(String),
@@ -71,20 +72,27 @@ impl fmt::Display for Owner {
 /// lootrs tags read from a process environment.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Tags {
+    /// The game or session that started it.
     pub owner: Option<Owner>,
+    /// The prefix it runs in.
     pub prefix: Option<PathBuf>,
 }
 
+/// A process, as read from `/proc`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Process {
+    /// Its id.
     pub pid: u32,
     /// Kernel command name (at most 15 bytes).
     pub comm: String,
+    /// Its executable, when readable.
     pub exe: Option<PathBuf>,
+    /// Its lootrs tags.
     pub tags: Tags,
 }
 
 impl Process {
+    /// Whether it is one of wine's own processes (`wineserver`, `services.exe`, …) rather than the game.
     pub fn is_wine_infrastructure(&self) -> bool {
         WINE_INFRASTRUCTURE.contains(&self.comm.as_str())
     }
@@ -194,6 +202,7 @@ pub fn running(processes: &[Process]) -> BTreeMap<Owner, Vec<&Process>> {
     groups
 }
 
+/// Whether any of `processes` belongs to `owner`, wine's own processes aside.
 pub fn is_running(processes: &[Process], owner: &Owner) -> bool {
     processes
         .iter()

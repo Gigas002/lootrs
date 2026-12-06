@@ -1,4 +1,7 @@
-use std::process::{Child, Command};
+use std::{
+    io::{BufRead, BufReader},
+    process::{Child, Command, Stdio},
+};
 
 use super::*;
 
@@ -149,13 +152,21 @@ fn killall_scopes() {
     assert_eq!(killall_targets(&processes, true), [1, 2, 4, 5]);
 }
 
-/// Spawns `sh -c script` tagged with a test-unique game name.
+/// Spawns `sh -c script` tagged with a test-unique game name, and waits until the script
+/// says `ready` on its stdout: what it started before is running.
 fn spawn_tagged(tag: &str, script: &str) -> Child {
-    Command::new("sh")
+    let mut child = Command::new("sh")
         .args(["-c", script])
         .env(TAG_GAME, tag)
+        .stdout(Stdio::piped())
         .spawn()
-        .unwrap()
+        .unwrap();
+    let mut line = String::new();
+    BufReader::new(child.stdout.as_mut().unwrap())
+        .read_line(&mut line)
+        .unwrap();
+    assert_eq!(line, "ready\n");
+    child
 }
 
 fn tagged(tag: &str) -> impl Fn(&[Process]) -> Vec<u32> {
@@ -167,10 +178,9 @@ fn tagged(tag: &str) -> impl Fn(&[Process]) -> Vec<u32> {
 fn terminate_real_processes() {
     let tag = format!("test-terminate-{}", std::process::id());
     let mut children = [
-        spawn_tagged(&tag, "sleep 30"),
-        spawn_tagged(&tag, "sleep 30 & wait"),
+        spawn_tagged(&tag, "echo ready; exec sleep 30"),
+        spawn_tagged(&tag, "sleep 30 & echo ready; wait"),
     ];
-    thread::sleep(Duration::from_millis(200));
     assert!(tagged(&tag)(&scan()).len() >= 3);
 
     let outcome = terminate(scan, tagged(&tag), Duration::from_secs(5));
@@ -186,8 +196,10 @@ fn terminate_real_processes() {
 #[test]
 fn terminate_escalates_to_sigkill() {
     let tag = format!("test-escalate-{}", std::process::id());
-    let mut child = spawn_tagged(&tag, "trap '' TERM; while :; do sleep 0.05; done");
-    thread::sleep(Duration::from_millis(200));
+    let mut child = spawn_tagged(
+        &tag,
+        "trap '' TERM; echo ready; while :; do sleep 0.05; done",
+    );
 
     let outcome = terminate(scan, tagged(&tag), Duration::from_millis(300));
 

@@ -12,31 +12,47 @@ use serde::Deserialize;
 #[cfg(test)]
 mod tests;
 
+/// The settings file in the config directory.
 pub const FILE_NAME: &str = "config.toml";
 
 /// Raw contents of `config.toml`. Unknown keys are ignored, and reported by
 /// [`load`].
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 pub struct FileConfig {
+    /// `log_level`.
     pub log_level: Option<LogLevel>,
+    /// `log_dir`.
     pub log_dir: Option<PathBuf>,
+    /// `log_keep`.
     pub log_keep: Option<usize>,
+    /// `stop_timeout_secs`.
     pub stop_timeout_secs: Option<u64>,
+    /// `prefix_root`.
     pub prefix_root: Option<PathBuf>,
+    /// `umu_runtime_update`.
     pub umu_runtime_update: Option<bool>,
+    /// `umu_folders`.
     pub umu_folders: Option<PathBuf>,
+    /// `battleye_runtime`.
     pub battleye_runtime: Option<PathBuf>,
+    /// `eac_runtime`.
     pub eac_runtime: Option<PathBuf>,
 }
 
+/// How much the app log records.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, clap::ValueEnum)]
 #[serde(rename_all = "lowercase")]
 pub enum LogLevel {
+    /// Errors only.
     Error,
+    /// Warnings and errors.
     Warn,
+    /// What happens, warnings and errors.
     #[default]
     Info,
+    /// Details for debugging too.
     Debug,
+    /// Everything.
     Trace,
 }
 
@@ -53,14 +69,24 @@ impl LogLevel {
     }
 }
 
+/// Why `config.toml` couldn't be loaded.
 #[derive(Debug, thiserror::Error)]
 pub enum ConfigError {
+    /// It couldn't be read.
     #[error("failed to read {}: {source}", path.display())]
-    Io { path: PathBuf, source: io::Error },
+    Io {
+        /// The file.
+        path: PathBuf,
+        /// Why it couldn't be read.
+        source: io::Error,
+    },
 
+    /// It isn't valid TOML for these settings.
     #[error("invalid {}: {source}", path.display())]
     Parse {
+        /// The file.
         path: PathBuf,
+        /// What is wrong.
         source: toml::de::Error,
     },
 }
@@ -81,7 +107,9 @@ pub const KEYS: &[&str] = &[
 /// `config.toml` as loaded: its settings, and a warning per unknown key.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Loaded {
+    /// The settings.
     pub config: FileConfig,
+    /// One per unknown key.
     pub warnings: Vec<String>,
 }
 

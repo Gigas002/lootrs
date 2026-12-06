@@ -43,10 +43,12 @@ pub struct Cli {
     #[arg(short, long, global = true)]
     pub quiet: bool,
 
+    /// What to do; none opens the TUI.
     #[command(subcommand)]
     pub command: Option<Command>,
 }
 
+/// The subcommands.
 #[derive(Debug, Subcommand)]
 pub enum Command {
     /// Launch a game from games.toml.
@@ -82,11 +84,13 @@ pub enum Command {
     },
     /// Create or update a profile's prefix.
     Init {
+        /// The profile.
         #[arg(short, long)]
         profile: String,
     },
     /// Run winetricks in a profile's prefix.
     Tricks {
+        /// The profile.
         #[arg(short, long)]
         profile: String,
         /// Winetricks verbs; none opens the winetricks GUI (wine only).
@@ -95,6 +99,7 @@ pub enum Command {
     },
     /// Run an executable once with a profile, e.g. an installer or `winecfg`.
     Execute {
+        /// The profile.
         #[arg(short, long)]
         profile: String,
         /// Executable path, or a wine program name like `winecfg`.
@@ -114,16 +119,19 @@ pub enum Command {
     },
     /// List games.
     List {
+        /// Print JSON.
         #[arg(long)]
         json: bool,
     },
     /// List profiles.
     Profiles {
+        /// Print JSON.
         #[arg(long)]
         json: bool,
     },
     /// Show running games and sessions.
     Status {
+        /// Print JSON.
         #[arg(long)]
         json: bool,
     },

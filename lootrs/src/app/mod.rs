@@ -23,54 +23,80 @@ pub mod tui;
 #[cfg(test)]
 mod tests;
 
+/// Why a command failed; each maps to an exit code.
 #[derive(Debug, thiserror::Error)]
 pub enum AppError {
+    /// No game by that name.
     #[error("no game named `{0}` in games.toml")]
     UnknownGame(String),
 
+    /// No profile by that name.
     #[error("no profile named `{0}`")]
     UnknownProfile(String),
 
+    /// `lootrs check` found errors; the count.
     #[error("check found {0}")]
     CheckFailed(String),
 
+    /// The game or profile has errors; one per line.
     #[error("not launching:\n{0}")]
     Invalid(String),
 
+    /// The launch can't be built.
     #[error("not launching:\n{0}")]
     Preflight(LaunchError),
 
+    /// The process didn't start.
     #[error("failed to start {}: {source}", program.display())]
-    Spawn { program: PathBuf, source: io::Error },
+    Spawn {
+        /// The program.
+        program: PathBuf,
+        /// Why it didn't start.
+        source: io::Error,
+    },
 
+    /// The run log couldn't be written.
     #[error("failed to write the run log: {0}")]
     RunLog(io::Error),
 
+    /// The launch lock couldn't be taken.
     #[error("failed to take the launch lock: {0}")]
     Lock(io::Error),
 
+    /// The detached supervisor didn't start.
     #[error("failed to start the supervisor: {0}")]
     Detach(io::Error),
 
     /// An error reported by the detached supervisor.
     #[error("{message}")]
-    Supervisor { code: u8, message: String },
+    Supervisor {
+        /// The exit code to pass on.
+        code: u8,
+        /// What it reported.
+        message: String,
+    },
 
+    /// The game has no run logs yet.
     #[error("no run logs for `{0}` yet")]
     NoLogs(String),
 
+    /// The game isn't running.
     #[error("`{0}` is not running")]
     NotRunning(String),
 
+    /// The game is already running.
     #[error("`{0}` is already running; stop it first with `lootrs stop {0}`")]
     AlreadyRunning(String),
 
+    /// The user said no.
     #[error("cancelled")]
     Cancelled,
 
+    /// The prefix couldn't be set up.
     #[error(transparent)]
     Prefix(PrefixError),
 
+    /// Writing to stdout failed.
     #[error("failed to write output: {0}")]
     Output(#[from] io::Error),
 }
@@ -231,6 +257,7 @@ pub fn launch_context(settings: &Settings) -> LaunchContext<'_> {
     }
 }
 
+/// What validation needs from the settings.
 pub fn validation_context(settings: &Settings) -> ValidationContext<'_> {
     ValidationContext {
         home: &settings.dirs.home,

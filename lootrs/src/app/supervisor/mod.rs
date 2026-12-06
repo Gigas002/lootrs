@@ -42,15 +42,23 @@ const DRAIN_TIMEOUT: Duration = Duration::from_secs(2);
 /// What to launch, independent of how it was requested.
 #[derive(Debug, Clone, Copy)]
 pub enum Request<'a> {
+    /// A game from `games.toml`.
     Game {
+        /// Its name.
         name: &'a str,
     },
+    /// A program executed with a profile.
     Execute {
+        /// The profile, by name.
         profile: &'a str,
+        /// The program.
         program: &'a Path,
     },
+    /// winetricks in a profile's prefix.
     Tricks {
+        /// The profile, by name.
         profile: &'a str,
+        /// The verbs; none opens the GUI.
         verbs: &'a [String],
     },
 }
@@ -58,7 +66,9 @@ pub enum Request<'a> {
 /// A started process.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Started {
+    /// The process id.
     pub pid: u32,
+    /// Its run log.
     pub log: PathBuf,
 }
 
@@ -611,6 +621,7 @@ pub fn header(
     out
 }
 
+/// The run log's last line: how the process ended and how long it ran.
 pub fn footer(status: ExitStatus, elapsed: Duration) -> String {
     use std::os::unix::process::ExitStatusExt;
 
