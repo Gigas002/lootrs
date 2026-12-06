@@ -87,3 +87,11 @@ the loop never waits on it); one port per source (scans, jobs, foreground comman
 fakes where one records all). **Cost**: a fake `Work` reports all its updates on the first
 turn.
 
+
+## 2026-12-07 Version 0.2.0 after the architecture refactor's audit
+
+**Decision**: the audit ends with the version bump docs/agents/AUDIT.md §7 asks for: 0.1.0,
+the last release, to 0.2.0. No tag and no release: that waits for the owner.
+**Why**: the unreleased changes break liblootrs' API (the profile model moved to
+libgameprofiles; `Profile::validate` and `Runner::is_available` changed), and before 1.0 a
+breaking change bumps the minor version.
