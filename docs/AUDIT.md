@@ -171,3 +171,17 @@ done
 Live checks use a throwaway `HOME` (and `XDG_*` unset) so nothing touches the
 real configuration; for wine, also unset `DISPLAY`/`WAYLAND_DISPLAY` and set
 `WINEDLLOVERRIDES="mscoree,mshtml="`.
+
+## 9. Audit pass after the architecture refactor (2026-12-07)
+
+Covers what the refactor wrote or moved (lootrs-tui-ui, the library screen, the loop over
+its ports) and what it noted for the audit. Gates green at the three feature levels (213,
+240 and 294 tests); `scripts/stress.sh 20`: 20 × 7 binaries, 0 failures; coverage 91.16 %
+of lines.
+
+| Finding | Severity | Status |
+| ------- | -------- | ------ |
+| Two tests waited on the clock: a 10 ms sleep so a hand edit's mtime would differ, and a 1 s deadline polling for a released lock. One sets the mtime, the other takes the lock blocking. | low | Fixed (18d186b) |
+| The library screen finds hand edits by mtime alone. On a filesystem with coarse timestamps (FAT, some network filesystems), an edit in the same tick as lootrs' load would go unseen; local Linux filesystems keep nanoseconds. | low | Accepted |
+| CI's deny workflow checked licenses only; the gates check everything. | low | Fixed (075fe27) |
+| Version: 0.1.0, the last release, bumped to 0.2.0 (liblootrs' API changed). | — | Done (16edd96) |

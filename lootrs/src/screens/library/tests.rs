@@ -303,8 +303,14 @@ fn add_game_needs_a_profile() {
 fn hand_edits_are_not_overwritten() {
     let (dir, mut tui) = fixture();
     let games = dir.path().join("config/games.toml");
-    std::thread::sleep(Duration::from_millis(10));
+    let loaded = std::fs::metadata(&games).unwrap().modified().unwrap();
     std::fs::write(&games, games_toml(dir.path()) + "# hand edit\n").unwrap();
+    // A later mtime, set rather than waited for: the change is found by mtime.
+    std::fs::File::options()
+        .write(true)
+        .open(&games)
+        .and_then(|f| f.set_modified(loaded + Duration::from_secs(1)))
+        .unwrap();
 
     tui.handle_key(Key::Char('e'));
     press(&mut tui, &[Key::Char('x'), Key::Ctrl('s')]);
