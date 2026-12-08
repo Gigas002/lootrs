@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
 ### Added
 
 - `umu_folders` in `config.toml`: umu's folders (`UMU_FOLDERS_PATH`), so umu
