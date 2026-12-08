@@ -8,7 +8,7 @@ license = "GPL-3.0-or-later"
 description = "Minimal TUI and CLI for running Windows games through wine, Proton (umu) or natively"
 keywords = ["wine", "proton", "umu", "tui", "games"]
 repository = "https://github.com/Gigas002/lootrs"
-version = "0.2.0"
+version = "0.2.1"
 
 [workspace.lints.rust]
 missing_docs = "warn"
