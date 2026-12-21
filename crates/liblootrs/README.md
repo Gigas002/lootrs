@@ -6,7 +6,7 @@ launches it builds, the processes it finds and stops, and the run logs. The bina
 (`lootrs`) resolves the settings and passes them in.
 
 May depend on: no workspace crate; restricted libraries: `toml`
-([docs/CRATES.md](../docs/CRATES.md)).
+([docs/CRATES.md](../../docs/CRATES.md)).
 
 | Module | What |
 | ------ | ---- |

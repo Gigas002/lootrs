@@ -2,7 +2,7 @@ use std::path::Path;
 
 use super::*;
 
-const EXAMPLE_CONFIG: &str = include_str!("../../../examples/config.toml");
+const EXAMPLE_CONFIG: &str = include_str!("../../../../examples/config.toml");
 
 #[test]
 fn empty_file_is_all_unset() {

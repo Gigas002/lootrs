@@ -89,7 +89,7 @@ fn bad_arguments_are_usage_errors() {
 
 /// Copies `examples/` into a fresh config dir.
 fn config_with_examples(home: &Path) -> std::path::PathBuf {
-    let examples = Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples");
+    let examples = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
     let config = home.join(".config/lootrs");
     std::fs::create_dir_all(config.join("profiles")).unwrap();
     std::fs::copy(examples.join("games.toml"), config.join("games.toml")).unwrap();

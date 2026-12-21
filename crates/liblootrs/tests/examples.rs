@@ -9,7 +9,7 @@ use liblootrs::{
 
 #[test]
 fn examples_load_and_validate() {
-    let examples = Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples");
+    let examples = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
     let catalog = Catalog::load(&examples);
 
     assert!(catalog.load_errors.is_empty(), "{:?}", catalog.load_errors);

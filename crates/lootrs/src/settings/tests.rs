@@ -2,7 +2,7 @@ use std::{collections::HashMap, ffi::OsString, path::Path};
 
 use super::*;
 
-const EXAMPLE_CONFIG: &str = include_str!("../../../examples/config.toml");
+const EXAMPLE_CONFIG: &str = include_str!("../../../../examples/config.toml");
 
 /// Environment with `HOME` and XDG dirs inside `root`.
 fn env(root: &Path) -> impl Fn(&str) -> Option<OsString> + use<> {
