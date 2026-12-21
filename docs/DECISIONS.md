@@ -23,7 +23,7 @@ was considered, and why not>. **Cost**: <weight, binary size, lock-in>, if any.
 **Decision** (the user, through the QA selector): lootrs follows the rust template's
 layers (ARCHITECTURE.md §1.1): `liblootrs` holds the domain and the use cases together
 (one frontend shares them, so a separate use-case crate would add nothing yet); the look
-is the design system `lootrs-tui-ui`. The crate rules are [CRATES.md](CRATES.md), checked
+is the design system `lootrs-tui-ui`. The crate rules are [CRATES.md](../crates/README.md), checked
 by the template's `scripts/check_crates.py`; the crates stay at the repository root and
 keep their names. **Why**: the frontends only read input and draw, so behaviour is the
 same everywhere and tested without a UI; the compiler enforces the boundaries.
@@ -227,3 +227,12 @@ no hidden command line (the user's choice). Each binary keeps its own `cli` and 
 copies part of the CLI's command line into the TUI); keep the `tui` feature (one binary,
 the old layout). **Cost**: two binaries to install; `cargo install lootrs --features tui`
 no longer works.
+
+## 2026-12-21 The crate rules in `crates/README.md`
+
+**Decision**: the crate rules (the graph, what each crate may depend on, who owns what)
+moved from `docs/CRATES.md` to `crates/README.md`, where the template keeps them.
+**Why**: the user asked for a README at the `crates/` level, as in the way* projects; the
+rules are what that README says, so one file holds them. **Alternatives**: keep
+`docs/CRATES.md` and add a short `crates/README.md` pointing to it (two files to keep in
+step).

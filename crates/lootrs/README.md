@@ -7,7 +7,7 @@ supervisor of the games it, or [lootrs-tui](../lootrs-tui/README.md), starts. Ho
 is in the [README](../../README.md).
 
 May depend on: `lootrs-app`, `lootrs-core`; restricted libraries: `clap`,
-`tracing-subscriber` ([docs/CRATES.md](../../docs/CRATES.md)).
+`tracing-subscriber` ([crates/README.md](../README.md)).
 
 | Module | What |
 | ------ | ---- |

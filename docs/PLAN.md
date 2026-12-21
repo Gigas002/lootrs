@@ -41,7 +41,7 @@ Unchanged: [README.md](../README.md).
 | lootrs | `widgets/` | The tables, the log pane, the header, the status lines, the form, the list editor, the dialogs |
 | lootrs | `app/` | The commands, and the TUI's start-up with the real ports |
 
-**Crate rules**: [CRATES.md](CRATES.md) as agreed; no change.
+**Crate rules**: [CRATES.md](../crates/README.md) as agreed; no change.
 
 ## Risks and unknowns
 

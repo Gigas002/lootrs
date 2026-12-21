@@ -5,7 +5,7 @@ plain values (text, a cursor position, a few flags). It knows nothing of games o
 profiles; the binary (`lootrs`) turns them into these values.
 
 May depend on: no workspace crate; restricted libraries: `ratatui`
-([docs/CRATES.md](../../docs/CRATES.md)).
+([crates/README.md](../README.md)).
 
 | Level | Module | What |
 | ----- | ------ | ---- |

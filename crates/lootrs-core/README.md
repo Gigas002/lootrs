@@ -6,7 +6,7 @@ launches it builds, the processes it finds and stops, and the run logs. The use 
 (`lootrs-app`) pass the settings in.
 
 May depend on: no workspace crate; restricted libraries: `toml`
-([docs/CRATES.md](../../docs/CRATES.md)).
+([crates/README.md](../README.md)).
 
 | Module | What |
 | ------ | ---- |

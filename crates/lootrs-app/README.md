@@ -6,7 +6,7 @@ programs over [lootrs-core](../lootrs-core/README.md). A frontend parses its own
 resolves `Settings` here and calls the use cases; it never repeats them.
 
 May depend on: `lootrs-core`; restricted libraries: `serde_json`, `toml`
-([docs/CRATES.md](../../docs/CRATES.md)).
+([crates/README.md](../README.md)).
 
 | Module | What |
 | ------ | ---- |

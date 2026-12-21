@@ -8,7 +8,7 @@ command ([lootrs](../lootrs/README.md)) next to this executable or else on `PATH
 use it is in [docs/TUI.md](../../docs/TUI.md).
 
 May depend on: `lootrs-app`, `lootrs-core`, `lootrs-tui-ui`; restricted libraries: `clap`,
-`ratatui`, `tracing-subscriber` ([docs/CRATES.md](../../docs/CRATES.md)).
+`ratatui`, `tracing-subscriber` ([crates/README.md](../README.md)).
 
 | Module | What |
 | ------ | ---- |
