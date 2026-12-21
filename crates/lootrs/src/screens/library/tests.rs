@@ -8,7 +8,7 @@ use lootrs_core::{
 };
 
 use super::*;
-use crate::settings::Overrides;
+use lootrs_app::settings::Overrides;
 
 /// Settings rooted in a temp dir: config in `config/`, logs in `logs/`.
 pub(crate) fn settings(dir: &Path) -> Settings {

@@ -13,7 +13,7 @@ env:
   CARGO_TERM_COLOR: always
   # Publishing follows dependency order.
   BINARY_CRATES: '["lootrs"]'
-  PUBLISH_CRATES: '["lootrs-core", "lootrs-tui-ui", "lootrs"]'
+  PUBLISH_CRATES: '["lootrs-core", "lootrs-app", "lootrs-tui-ui", "lootrs"]'
 
 jobs:
   configure:

@@ -13,7 +13,7 @@ use super::{
     form::{Form, Kind},
     mtime,
 };
-use crate::app::validation_context;
+use lootrs_app::validation_context;
 
 impl LibraryScreen {
     pub(super) fn open_form(&mut self, name: Option<&str>) {
@@ -110,7 +110,7 @@ impl LibraryScreen {
                     None => self.info(format!("saved `{name}`")),
                     Some(first) => self.info(format!(
                         "saved `{name}` with {}: {first}",
-                        crate::utils::plural(warnings.len(), "warning")
+                        lootrs_app::utils::plural(warnings.len(), "warning")
                     )),
                 }
             }

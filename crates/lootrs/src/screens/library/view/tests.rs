@@ -4,14 +4,12 @@ use std::{
     path::Path,
 };
 
+use lootrs_app::settings::{Overrides, Settings};
 use lootrs_core::process::Owner;
 use ratatui::backend::TestBackend;
 
 use super::*;
-use crate::{
-    screens::library::{Key, LibraryScreen, LogPane, Running, view_model::LibraryVm},
-    settings::{Overrides, Settings},
-};
+use crate::screens::library::{Key, LibraryScreen, LogPane, Running, view_model::LibraryVm};
 
 fn tui(dir: &Path, games: &str) -> LibraryScreen {
     let config = dir.join("config");

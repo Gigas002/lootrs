@@ -1,7 +1,7 @@
 use std::{collections::HashMap, ffi::OsString, path::Path};
 
 use super::*;
-use crate::settings::Overrides;
+use lootrs_app::settings::Overrides;
 
 fn settings(root: &Path, level: LogLevel) -> Settings {
     let vars: HashMap<&str, OsString> = HashMap::from([("HOME", root.into())]);

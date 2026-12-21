@@ -29,8 +29,11 @@ use lootrs_core::{
     store::Catalog,
 };
 
-use super::{AppError, validation_context};
-use crate::settings::{LaunchMode, Settings};
+use crate::{
+    AppError,
+    settings::{LaunchMode, Settings},
+    validation_context,
+};
 
 #[cfg(test)]
 mod tests;

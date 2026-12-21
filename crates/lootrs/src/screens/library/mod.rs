@@ -18,7 +18,7 @@ use lootrs_core::{
 };
 
 use self::form::Form;
-use crate::{app::validation_context, settings::Settings};
+use lootrs_app::{settings::Settings, validation_context};
 
 mod edit;
 pub mod form;
@@ -289,7 +289,7 @@ impl LibraryScreen {
         if !tui.catalog.load_errors.is_empty() {
             tui.error(format!(
                 "{} failed to load; see `lootrs check`",
-                crate::utils::plural(tui.catalog.load_errors.len(), "file")
+                lootrs_app::utils::plural(tui.catalog.load_errors.len(), "file")
             ));
         }
         tui

@@ -536,10 +536,23 @@ name = "lootrs"
 version = "0.2.1"
 dependencies = [
  "clap",
- "jiff",
+ "lootrs-app",
  "lootrs-core",
  "lootrs-tui-ui",
  "ratatui",
+ "tempfile",
+ "thiserror",
+ "tracing",
+ "tracing-appender",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "lootrs-app"
+version = "0.2.1"
+dependencies = [
+ "jiff",
+ "lootrs-core",
  "rustix",
  "serde",
  "serde_json",
@@ -547,8 +560,6 @@ dependencies = [
  "thiserror",
  "toml",
  "tracing",
- "tracing-appender",
- "tracing-subscriber",
 ]
 
 [[package]]

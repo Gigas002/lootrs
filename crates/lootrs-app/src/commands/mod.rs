@@ -14,8 +14,8 @@ use lootrs_core::{
     store::{self, Catalog},
 };
 
-use super::AppError;
 use crate::{
+    AppError,
     settings::{CheckTarget, Settings},
     utils::{plural, table},
 };

@@ -196,3 +196,18 @@ for dependents, but unlike the template).
 release only. **Why**: the user stopped crates.io publishing until they decide what
 happens there to the renamed crates. **Alternatives**: keep publishing (it would publish
 the new names before that decision).
+
+## 2026-12-21 Use cases in `lootrs-app`
+
+**Decision**: a new crate, `lootrs-app`, holds what the CLI and the TUI share: the
+commands, launching and supervising (the supervisor), the launch and validation contexts,
+`AppError`, and `config.toml` with the settings resolution. The binary keeps argument
+parsing (`cli`), the subcommand dispatch, logging and the TUI. **Why**: the user asked for
+the CLI and the TUI to be separate crates; both need the same use cases and the same
+settings, and the template's use-case layer is where a second frontend reuses them. The
+settings and `config.toml` go there too, against ARCHITECTURE.md §1.1, by the user's
+choice: both frontends read the same file and resolve the same `Settings`, so one copy
+can't drift. `LogLevel` lost its `clap` derive; the CLI mirrors it as a value enum.
+**Alternatives**: the use cases in `lootrs-core` (mixes the supervisor's process and
+terminal handling into the domain); settings in each binary (two copies of the same
+resolution).

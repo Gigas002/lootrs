@@ -14,7 +14,7 @@ use tracing_subscriber::{
     registry::LookupSpan,
 };
 
-use crate::{config::LogLevel, settings::Settings};
+use lootrs_app::{config::LogLevel, settings::Settings};
 
 #[cfg(test)]
 mod tests;

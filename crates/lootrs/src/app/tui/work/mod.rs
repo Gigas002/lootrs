@@ -9,12 +9,15 @@ use std::{
     time::Duration,
 };
 
+use lootrs_app::{
+    commands,
+    settings::{LaunchMode, Settings},
+    supervisor,
+};
 use lootrs_core::process;
 
 use crate::{
-    app::{commands, supervisor},
     screens::library::{Foreground, Job, summarize},
-    settings::{LaunchMode, Settings},
     ui::{Update, Work},
 };
 
@@ -119,7 +122,7 @@ fn foreground(settings: &Settings, command: &Foreground) -> io::Result<()> {
     let result = match command {
         Foreground::Pager { path } => {
             let mut words = settings.pager.split_whitespace();
-            let program = words.next().unwrap_or(crate::settings::DEFAULT_PAGER);
+            let program = words.next().unwrap_or(lootrs_app::settings::DEFAULT_PAGER);
             match Command::new(program).args(words).arg(path).status() {
                 Ok(_) => return Ok(()),
                 Err(err) => Err(format!("failed to run `{program}`: {err}")),

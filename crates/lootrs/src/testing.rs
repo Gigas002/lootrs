@@ -3,11 +3,11 @@
 
 use std::{collections::HashMap, collections::VecDeque, ffi::OsString, io, time::Duration};
 
+use lootrs_app::settings::{Overrides, Settings};
 use ratatui::backend::TestBackend;
 
 use crate::{
     screens::library::{Foreground, Job, Key, LibraryScreen, view, view_model::LibraryVm},
-    settings::{Overrides, Settings},
     ui::{Terminal, Update, Work},
 };
 

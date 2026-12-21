@@ -1,13 +1,12 @@
 //! The TUI's start-up: the real ports (the terminal, background threads) around the
 //! library screen and the loop (`ui::run`).
 
+use lootrs_app::{AppError, settings::Settings};
+
 use crate::{
     screens::library::LibraryScreen,
-    settings::Settings,
     ui::{self, Ports},
 };
-
-use super::AppError;
 
 mod terminal;
 mod work;

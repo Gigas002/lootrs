@@ -10,12 +10,18 @@ onto this repository.
 
 | Crate | Layer | Owns |
 | ----- | ----- | ---- |
-| `lootrs-core` | Domain and use cases | Games, prefixes and runners (wine, umu, native), launching and supervising them, run logs, the store; headless |
+| `lootrs-core` | Domain | Games, prefixes and runners (wine, umu, native), the launches built for them, the processes lootrs finds and stops, run logs, the store; headless |
+| `lootrs-app` | Use cases | What both frontends do with the domain: `config.toml` and the settings, the commands, launching and supervising games and programs |
 | `lootrs-tui-ui` | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values |
-| `lootrs` | Frontend | The binary: the CLI and, behind `tui`, the terminal UI: cli, config, settings, logger, screens (state, view model, view), widgets, and the loop (`ui/`) over its terminal and work ports |
+| `lootrs` | Frontend | The binary: the CLI and, behind `tui`, the terminal UI: cli, logger, screens (state, view model, view), widgets, and the loop (`ui/`) over its terminal and work ports |
 
 What each may depend on, and who owns what: [CRATES.md](CRATES.md). The crates sit in
 `crates/` (§2).
+
+**Deviation from §1.1**: `config.toml` and the settings resolution live in `lootrs-app`,
+not in the binaries, because every frontend resolves the same settings the same way
+([DECISIONS.md](DECISIONS.md), 2026-12-21). Parsing a command line and logging stay in
+each binary.
 
 ---
 

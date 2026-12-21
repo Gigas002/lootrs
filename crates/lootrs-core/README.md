@@ -2,8 +2,8 @@
 
 lootrs's library, without a terminal or a command line: the games and profiles, the
 runners (wine, umu, native; each behind its feature), the prefixes lootrs sets up, the
-launches it builds, the processes it finds and stops, and the run logs. The binary
-(`lootrs`) resolves the settings and passes them in.
+launches it builds, the processes it finds and stops, and the run logs. The use cases
+(`lootrs-app`) pass the settings in.
 
 May depend on: no workspace crate; restricted libraries: `toml`
 ([docs/CRATES.md](../../docs/CRATES.md)).
