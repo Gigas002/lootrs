@@ -1,6 +1,6 @@
 use std::{collections::BTreeMap, path::Path};
 
-use liblootrs::{
+use lootrs_core::{
     model::{Game, Profile, Runner},
     process::Tags,
 };

@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use liblootrs::{
+use lootrs_core::{
     model::{ProtonSection, Runner, Severity, SteamIntegration, ValidationContext},
     store,
 };
@@ -26,7 +26,7 @@ fn fixture_profiles_load() {
     for entry in std::fs::read_dir(fixtures()).unwrap() {
         let path = entry.unwrap().path();
         let profile = store::load_profile(&path).unwrap();
-        let issues = liblootrs::model::validate_profile(&profile, &ctx);
+        let issues = lootrs_core::model::validate_profile(&profile, &ctx);
         if profile.runner == Runner::Proton {
             assert_eq!(issues.len(), 1, "{issues:#?}");
             assert_eq!(issues[0].severity, Severity::Error);
@@ -57,7 +57,7 @@ fn proton_fields_round_trip() {
     assert!(!profile.proton.as_ref().unwrap().build_is_path());
 
     let text = toml::to_string(&profile).unwrap();
-    let back: liblootrs::model::Profile = toml::from_str(&text).unwrap();
+    let back: lootrs_core::model::Profile = toml::from_str(&text).unwrap();
     assert_eq!(back, profile);
 
     let cachyos = store::load_profile(&fixtures().join("proton-cachyos.toml")).unwrap();

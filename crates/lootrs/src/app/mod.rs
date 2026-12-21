@@ -5,7 +5,7 @@ use std::{
     path::PathBuf,
 };
 
-use liblootrs::{
+use lootrs_core::{
     launch::{LaunchContext, LaunchError},
     model::ValidationContext,
     prefix::PrefixError,

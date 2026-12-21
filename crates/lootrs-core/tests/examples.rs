@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use liblootrs::{
+use lootrs_core::{
     model::{Severity, Subject, ValidationContext},
     store::Catalog,
 };

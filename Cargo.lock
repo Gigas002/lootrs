@@ -490,19 +490,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "liblootrs"
-version = "0.2.1"
-dependencies = [
- "libgameprofiles",
- "rustix",
- "serde",
- "tempfile",
- "thiserror",
- "toml",
- "tracing",
-]
-
-[[package]]
 name = "libm"
 version = "0.2.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -550,7 +537,7 @@ version = "0.2.1"
 dependencies = [
  "clap",
  "jiff",
- "liblootrs",
+ "lootrs-core",
  "lootrs-tui-ui",
  "ratatui",
  "rustix",
@@ -562,6 +549,19 @@ dependencies = [
  "tracing",
  "tracing-appender",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "lootrs-core"
+version = "0.2.1"
+dependencies = [
+ "libgameprofiles",
+ "rustix",
+ "serde",
+ "tempfile",
+ "thiserror",
+ "toml",
+ "tracing",
 ]
 
 [[package]]

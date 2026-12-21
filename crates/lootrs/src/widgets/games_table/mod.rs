@@ -1,6 +1,6 @@
 //! Games tab: one row per game with its profile, runner and state.
 
-use liblootrs::{model::Severity, process::Owner, store};
+use lootrs_core::{model::Severity, process::Owner, store};
 use lootrs_tui_ui::{
     atoms::marker::{marker, note},
     molecules::panel::{Content, Panel},

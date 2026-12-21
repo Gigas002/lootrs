@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use liblootrs::process::Owner;
+use lootrs_core::process::Owner;
 
 use super::*;
 use crate::testing::{FakeWork, ScriptedTerminal, screen};

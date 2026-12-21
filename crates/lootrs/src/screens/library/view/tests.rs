@@ -4,7 +4,7 @@ use std::{
     path::Path,
 };
 
-use liblootrs::process::Owner;
+use lootrs_core::process::Owner;
 use ratatui::backend::TestBackend;
 
 use super::*;

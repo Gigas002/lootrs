@@ -1,6 +1,6 @@
 //! Profiles tab: one row per profile with its runner, games and prefix.
 
-use liblootrs::{model::Severity, store};
+use lootrs_core::{model::Severity, store};
 use lootrs_tui_ui::{
     atoms::marker::{marker, note},
     molecules::panel::{Content, Panel},

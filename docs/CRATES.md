@@ -21,10 +21,10 @@ flowchart TD
         lootrs_tui_ui[lootrs-tui-ui]
     end
     subgraph l2 [Domain and use cases]
-        liblootrs[liblootrs]
+        lootrs_core[lootrs-core]
     end
 
-    lootrs --> liblootrs
+    lootrs --> lootrs_core
     lootrs --> lootrs_tui_ui
 ```
 
@@ -33,9 +33,9 @@ flowchart TD
 <!-- crates:begin -->
 | Crate | Depends on | Tests also use | Restricted dependencies |
 | ----- | ---------- | -------------- | ----------------------- |
-| `liblootrs` |  |  | `toml` |
+| `lootrs-core` |  |  | `toml` |
 | `lootrs-tui-ui` |  |  | `ratatui` |
-| `lootrs` | `liblootrs`, `lootrs-tui-ui` |  | `clap`, `ratatui`, `serde_json`, `toml`, `tracing-subscriber` |
+| `lootrs` | `lootrs-core`, `lootrs-tui-ui` |  | `clap`, `ratatui`, `serde_json`, `toml`, `tracing-subscriber` |
 <!-- crates:end -->
 
 - **Depends on**: the workspace crates a crate may use; **Tests also use**: the workspace
@@ -55,7 +55,7 @@ flowchart TD
 
 | Crate | Layer | Owns | Never |
 | ----- | ----- | ---- | ----- |
-| `liblootrs` | Domain and use cases | Games, prefixes and runners (wine, umu, native), launching and supervising them, run logs, the store; headless | the terminal, argument parsing |
+| `lootrs-core` | Domain and use cases | Games, prefixes and runners (wine, umu, native), launching and supervising them, run logs, the store; headless | the terminal, argument parsing |
 | `lootrs-tui-ui` | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values | domain types; it never depends on a workspace crate |
 | `lootrs` | Frontend | The binary: the CLI and, behind `tui`, the terminal UI: cli, config, settings, logger, screens (state, view model, view), widgets, and the loop (`ui/`) over its terminal and work ports | launch logic |
 

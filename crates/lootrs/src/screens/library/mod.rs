@@ -10,7 +10,7 @@ use std::{
     time::SystemTime,
 };
 
-use liblootrs::{
+use lootrs_core::{
     model::{Issue, Subject},
     process::{self, Owner, Process},
     runlog::{self, RunKind},
@@ -356,12 +356,12 @@ impl LibraryScreen {
     }
 
     /// The selected game.
-    pub fn selected_game(&self) -> Option<&liblootrs::model::Game> {
+    pub fn selected_game(&self) -> Option<&lootrs_core::model::Game> {
         self.catalog.games.get(self.selected[Tab::Games as usize])
     }
 
     /// The selected profile.
-    pub fn selected_profile(&self) -> Option<&liblootrs::model::Profile> {
+    pub fn selected_profile(&self) -> Option<&lootrs_core::model::Profile> {
         self.catalog
             .profiles
             .get(self.selected[Tab::Profiles as usize])

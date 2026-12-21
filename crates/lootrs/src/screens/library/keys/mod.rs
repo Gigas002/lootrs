@@ -1,7 +1,7 @@
 //! What each key does: in a dialog, in a form, on the games or the profiles list. Keys that
 //! need other processes or the terminal come back as an [`Effect`] for the loop.
 
-use liblootrs::{model::Runner, store};
+use lootrs_core::{model::Runner, store};
 
 use super::{
     Effect, Foreground, Job, Key, LibraryScreen, LogPane, Modal, Pending, PromptFor, Tab,

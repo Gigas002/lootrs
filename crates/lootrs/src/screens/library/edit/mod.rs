@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use liblootrs::{
+use lootrs_core::{
     model::{self, Issue, Runner, Severity},
     store,
 };
@@ -68,7 +68,7 @@ impl LibraryScreen {
         }
     }
 
-    pub(super) fn write_games(&mut self, games: &[liblootrs::model::Game]) -> Result<(), String> {
+    pub(super) fn write_games(&mut self, games: &[lootrs_core::model::Game]) -> Result<(), String> {
         let config = &self.settings.dirs.config;
         let path = store::games_path(config);
         if self

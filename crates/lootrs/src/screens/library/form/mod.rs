@@ -6,7 +6,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use liblootrs::model::{
+use lootrs_core::model::{
     Anticheat, Game, Profile, ProtonSection, Runner, ShaderCache, SlrSection, SteamIntegration,
     UmuSection, WineSection,
 };

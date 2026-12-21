@@ -1,4 +1,4 @@
-# liblootrs
+# lootrs-core
 
 lootrs's library, without a terminal or a command line: the games and profiles, the
 runners (wine, umu, native; each behind its feature), the prefixes lootrs sets up, the

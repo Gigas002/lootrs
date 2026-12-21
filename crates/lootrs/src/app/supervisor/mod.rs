@@ -19,7 +19,7 @@ use std::{
 };
 
 use jiff::{ZonedDateTime, fmt::strtime};
-use liblootrs::{
+use lootrs_core::{
     diag::{self, SystemInfo},
     launch::{self, LaunchContext, LaunchSpec, Tag, Target},
     model::{self, Issue, Profile, Runner, Severity, ShaderCache},
@@ -698,7 +698,7 @@ pub fn init(settings: &Settings, name: &str, out: &mut impl Write) -> Result<(),
     let prefix_path = profile
         .prefix
         .as_deref()
-        .map(|p| liblootrs::paths::expand_tilde(p, &settings.dirs.home))
+        .map(|p| lootrs_core::paths::expand_tilde(p, &settings.dirs.home))
         .unwrap_or_default();
     let summary = match (report.created, report.changes.is_empty()) {
         (true, _) => "created",

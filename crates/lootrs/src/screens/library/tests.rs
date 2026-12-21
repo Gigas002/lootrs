@@ -2,7 +2,7 @@ use std::{collections::HashMap, ffi::OsString, io::Write};
 
 use std::time::Duration;
 
-use liblootrs::{
+use lootrs_core::{
     model::Runner,
     process::{Process, Tags},
 };

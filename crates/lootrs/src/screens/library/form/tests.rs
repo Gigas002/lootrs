@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use liblootrs::model::{
+use lootrs_core::model::{
     Anticheat, Game, LibOverride, Profile, ProtonSection, Runner, SlrMode, SlrSection,
     SteamIntegration, UmuSection, WineSection,
 };

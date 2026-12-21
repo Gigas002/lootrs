@@ -1,6 +1,6 @@
 use std::{collections::HashMap, ffi::OsString, os::unix::process::ExitStatusExt};
 
-use liblootrs::model::{Game, Runner};
+use lootrs_core::model::{Game, Runner};
 
 use super::*;
 use crate::settings::CliOverrides;

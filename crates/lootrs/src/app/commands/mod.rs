@@ -6,7 +6,7 @@ use std::{
     path::Path,
 };
 
-use liblootrs::{
+use lootrs_core::{
     launch::{self, LaunchContext},
     model::{Issue, Profile, Runner, Severity, Subject, ValidationContext},
     process::{self, Outcome, Owner, Process},

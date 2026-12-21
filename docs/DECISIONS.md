@@ -181,3 +181,11 @@ Claude Code needs, and Claude Code's editing tools refuse to write through it).
 template; they were at the repository root. **Why**: the user asked for it: the root keeps
 the workspace, docs and scripts apart from the crates, and the layout matches the
 template's other projects. **Alternatives**: the crates at the root (the old layout).
+
+## 2026-12-21 `liblootrs` is `lootrs-core`
+
+**Decision**: the domain crate is `lootrs-core` (folder `crates/lootrs-core`, Rust path
+`lootrs_core`), the template's name for it, instead of `liblootrs`. **Why**: the user
+chose the template's names for this project. crates.io keeps `liblootrs` at its last
+version; `lootrs-core` is a new name there. **Alternatives**: keep `liblootrs` (no rename
+for dependents, but unlike the template).

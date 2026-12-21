@@ -8,7 +8,7 @@
 
 use std::{collections::BTreeMap, io, time::Duration};
 
-use liblootrs::process::Owner;
+use lootrs_core::process::Owner;
 
 use crate::screens::library::{Effect, Foreground, Job, Key, LibraryScreen, Running};
 

@@ -9,7 +9,7 @@ use std::{
     time::Duration,
 };
 
-use liblootrs::process;
+use lootrs_core::process;
 
 use crate::{
     app::{commands, supervisor},

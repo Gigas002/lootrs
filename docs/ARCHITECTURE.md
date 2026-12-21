@@ -10,7 +10,7 @@ onto this repository.
 
 | Crate | Layer | Owns |
 | ----- | ----- | ---- |
-| `liblootrs` | Domain and use cases | Games, prefixes and runners (wine, umu, native), launching and supervising them, run logs, the store; headless |
+| `lootrs-core` | Domain and use cases | Games, prefixes and runners (wine, umu, native), launching and supervising them, run logs, the store; headless |
 | `lootrs-tui-ui` | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values |
 | `lootrs` | Frontend | The binary: the CLI and, behind `tui`, the terminal UI: cli, config, settings, logger, screens (state, view model, view), widgets, and the loop (`ui/`) over its terminal and work ports |
 

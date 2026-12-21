@@ -2,10 +2,10 @@
 
 The lootrs binary: the command line and, behind the `tui` feature, the terminal UI. It
 resolves the settings once (command line, `config.toml`, environment), then runs a
-subcommand or the TUI over [liblootrs](../liblootrs/README.md). How to use it is in the
+subcommand or the TUI over [lootrs-core](../lootrs-core/README.md). How to use it is in the
 [README](../../README.md).
 
-May depend on: `liblootrs`, `lootrs-tui-ui`; restricted libraries: `clap`, `ratatui`,
+May depend on: `lootrs-core`, `lootrs-tui-ui`; restricted libraries: `clap`, `ratatui`,
 `serde_json`, `toml`, `tracing-subscriber` ([docs/CRATES.md](../../docs/CRATES.md)).
 
 | Module | What |

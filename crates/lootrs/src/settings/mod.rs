@@ -8,7 +8,7 @@ use std::{
     time::Duration,
 };
 
-use liblootrs::paths::{self, AppDirs, PathsError, XdgDirs};
+use lootrs_core::paths::{self, AppDirs, PathsError, XdgDirs};
 
 use crate::config::{self, ConfigError, LogLevel};
 
