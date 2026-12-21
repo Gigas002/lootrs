@@ -1,15 +1,14 @@
 use std::{collections::HashMap, ffi::OsString, path::Path};
 
 use super::*;
-use crate::settings::{Action, CliOverrides};
+use crate::settings::Overrides;
 
 fn settings(root: &Path, level: LogLevel) -> Settings {
     let vars: HashMap<&str, OsString> = HashMap::from([("HOME", root.into())]);
-    let cli = CliOverrides {
+    let cli = Overrides {
         log_dir: Some(root.join("logs")),
         log_level: Some(level),
-        action: Action::Tui,
-        ..CliOverrides::default()
+        ..Overrides::default()
     };
     Settings::resolve(cli, move |key| vars.get(key).cloned()).unwrap()
 }

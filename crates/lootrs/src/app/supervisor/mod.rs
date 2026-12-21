@@ -30,7 +30,7 @@ use lootrs_core::{
 };
 
 use super::{AppError, validation_context};
-use crate::settings::{Action, LaunchMode, Settings};
+use crate::settings::{LaunchMode, Settings};
 
 #[cfg(test)]
 mod tests;
@@ -83,7 +83,7 @@ pub fn launch(
 ) -> Result<u8, AppError> {
     match mode {
         LaunchMode::Detach => {
-            let started = spawn_detached(settings)?;
+            let started = spawn_detached(settings, request, debug, args)?;
             writeln!(
                 out,
                 "started {} (pid {})\nlog: {}",
@@ -131,10 +131,15 @@ fn describe(request: Request) -> String {
 }
 
 /// Re-executes lootrs as a detached supervisor and waits for its status line.
-fn spawn_detached(settings: &Settings) -> Result<Started, AppError> {
+fn spawn_detached(
+    settings: &Settings,
+    request: Request,
+    debug: bool,
+    extra: &[String],
+) -> Result<Started, AppError> {
     let exe = std::env::current_exe().map_err(AppError::Detach)?;
     let mut child = Command::new(exe)
-        .args(supervised_args(settings))
+        .args(supervised_args(settings, request, debug, extra))
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -178,8 +183,13 @@ pub fn read_status(stdout: impl Read) -> Result<Started, AppError> {
     }
 }
 
-/// CLI arguments that reproduce this invocation as a supervisor.
-pub fn supervised_args(settings: &Settings) -> Vec<OsString> {
+/// CLI arguments that launch `request` in a detached supervisor.
+pub fn supervised_args(
+    settings: &Settings,
+    request: Request,
+    debug: bool,
+    extra: &[String],
+) -> Vec<OsString> {
     let mut args: Vec<OsString> = vec![
         "--config-dir".into(),
         settings.dirs.config.clone().into(),
@@ -188,33 +198,17 @@ pub fn supervised_args(settings: &Settings) -> Vec<OsString> {
         "--log-level".into(),
         settings.logging.level.as_str().into(),
     ];
-    let (debug, extra) = match &settings.action {
-        Action::Run {
-            game,
-            debug,
-            args: extra,
-            ..
-        } => {
-            args.extend(["run".into(), game.into()]);
-            (*debug, extra)
-        }
-        Action::Execute {
-            profile,
-            target,
-            debug,
-            args: extra,
-            ..
-        } => {
-            args.extend([
-                "execute".into(),
-                "--profile".into(),
-                profile.into(),
-                target.clone().into(),
-            ]);
-            (*debug, extra)
-        }
-        action => unreachable!("`{}` is not launched through a supervisor", action.name()),
-    };
+    match request {
+        Request::Game { name } => args.extend(["run".into(), name.into()]),
+        Request::Execute { profile, program } => args.extend([
+            "execute".into(),
+            "--profile".into(),
+            profile.into(),
+            program.into(),
+        ]),
+        // winetricks is interactive: always in the foreground.
+        Request::Tricks { .. } => unreachable!("winetricks is not launched through a supervisor"),
+    }
     args.push("--supervised".into());
     if debug {
         args.push("--debug".into());

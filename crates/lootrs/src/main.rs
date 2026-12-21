@@ -3,12 +3,12 @@
 use std::process::ExitCode;
 
 use clap::Parser;
-use lootrs::{app, cli::Cli, logger, settings::Settings};
+use lootrs::{app, cli::Cli, logger, settings::CliOverrides};
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    let settings = match Settings::resolve(cli.into(), |key| std::env::var_os(key)) {
-        Ok(settings) => settings,
+    let (settings, action) = match CliOverrides::from(cli).resolve(|key| std::env::var_os(key)) {
+        Ok(resolved) => resolved,
         Err(err) => {
             eprintln!("lootrs: {err}");
             return ExitCode::from(2);
@@ -27,7 +27,7 @@ fn main() -> ExitCode {
         tracing::warn!("{warning}");
     }
 
-    match app::run(&settings) {
+    match app::run(&settings, &action) {
         Ok(code) => ExitCode::from(code),
         Err(err) if err.is_broken_pipe() => ExitCode::SUCCESS,
         Err(err) => {

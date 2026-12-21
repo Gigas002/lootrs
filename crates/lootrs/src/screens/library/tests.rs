@@ -8,15 +8,15 @@ use lootrs_core::{
 };
 
 use super::*;
-use crate::settings::CliOverrides;
+use crate::settings::Overrides;
 
 /// Settings rooted in a temp dir: config in `config/`, logs in `logs/`.
 pub(crate) fn settings(dir: &Path) -> Settings {
     let vars: HashMap<&str, OsString> = HashMap::from([("HOME", dir.into())]);
-    let cli = CliOverrides {
+    let cli = Overrides {
         config_dir: Some(dir.join("config")),
         log_dir: Some(dir.join("logs")),
-        ..CliOverrides::default()
+        ..Overrides::default()
     };
     Settings::resolve(cli, move |key| vars.get(key).cloned()).unwrap()
 }

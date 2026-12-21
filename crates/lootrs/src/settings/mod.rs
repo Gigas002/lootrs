@@ -22,6 +22,19 @@ pub const DEFAULT_STOP_TIMEOUT_SECS: u64 = 5;
 /// The pager without `$PAGER`.
 pub const DEFAULT_PAGER: &str = "less";
 
+/// What a command line overrides in the settings.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Overrides {
+    /// `--config-dir`.
+    pub config_dir: Option<PathBuf>,
+    /// `--log-dir`.
+    pub log_dir: Option<PathBuf>,
+    /// `--log-level`, `-v` or `-q`.
+    pub log_level: Option<LogLevel>,
+    /// Mirror the app log to stderr.
+    pub stderr: bool,
+}
+
 /// Values taken from the command line, already converted from `clap` types.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CliOverrides {
@@ -181,8 +194,6 @@ pub struct Settings {
     pub anticheat: AnticheatRuntimes,
     /// `$PAGER` (may include arguments), `less` by default; the TUI opens logs with it.
     pub pager: String,
-    /// What to do.
-    pub action: Action,
     /// Problems in `config.toml` that didn't stop it from loading; `main`
     /// logs them once logging is set up.
     pub warnings: Vec<String>,
@@ -257,48 +268,16 @@ pub enum SettingsError {
     LogKeep,
 }
 
-impl Settings {
-    /// Resolves settings from CLI values, `config.toml` and the environment
-    /// (`lookup` is typically `std::env::var_os`).
-    pub fn resolve<F>(cli: CliOverrides, lookup: F) -> Result<Self, SettingsError>
+impl CliOverrides {
+    /// Resolves the settings and the action; `execute`'s target becomes absolute when it
+    /// is a path (`lookup` is typically `std::env::var_os`).
+    pub fn resolve<F>(self, lookup: F) -> Result<(Settings, Action), SettingsError>
     where
         F: Fn(&str) -> Option<OsString>,
     {
-        let search_path = lookup("PATH")
-            .map(|path| {
-                std::env::split_paths(&path)
-                    .filter(|dir| dir.is_absolute())
-                    .collect()
-            })
-            .unwrap_or_default();
-        let pager = lookup("PAGER")
-            .map(|pager| pager.to_string_lossy().trim().to_owned())
-            .filter(|pager| !pager.is_empty())
-            .unwrap_or_else(|| DEFAULT_PAGER.to_owned());
-        let xdg = XdgDirs::from_lookup(lookup)?;
-        let defaults = AppDirs::new(&xdg);
-
-        let config_dir = match cli.config_dir {
-            Some(dir) => absolute(dir)?,
-            None => defaults.config,
-        };
-        let config::Loaded {
-            config: file,
-            warnings,
-        } = config::load(&config_dir)?.unwrap_or_default();
-        let from_config = |key, path| config_path(key, path, &xdg.home);
-
-        let log_dir = match cli.log_dir {
-            Some(dir) => absolute(dir)?,
-            None => from_config("log_dir", file.log_dir)?.unwrap_or(defaults.logs),
-        };
-        let keep = file.log_keep.unwrap_or(DEFAULT_LOG_KEEP);
-        if keep == 0 {
-            return Err(SettingsError::LogKeep);
-        }
-
+        // The TUI and the detached supervisor own no terminal to log to.
         let stderr = !matches!(
-            cli.action,
+            self.action,
             Action::Tui
                 | Action::Run {
                     mode: LaunchMode::Supervised,
@@ -309,7 +288,14 @@ impl Settings {
                     ..
                 }
         );
-        let action = match cli.action {
+        let overrides = Overrides {
+            config_dir: self.config_dir,
+            log_dir: self.log_dir,
+            log_level: self.log_level,
+            stderr,
+        };
+        let settings = Settings::resolve(overrides, lookup)?;
+        let action = match self.action {
             Action::Execute {
                 profile,
                 target,
@@ -329,6 +315,49 @@ impl Settings {
             },
             action => action,
         };
+        Ok((settings, action))
+    }
+}
+
+impl Settings {
+    /// Resolves settings from command-line overrides, `config.toml` and the environment
+    /// (`lookup` is typically `std::env::var_os`).
+    pub fn resolve<F>(overrides: Overrides, lookup: F) -> Result<Self, SettingsError>
+    where
+        F: Fn(&str) -> Option<OsString>,
+    {
+        let search_path = lookup("PATH")
+            .map(|path| {
+                std::env::split_paths(&path)
+                    .filter(|dir| dir.is_absolute())
+                    .collect()
+            })
+            .unwrap_or_default();
+        let pager = lookup("PAGER")
+            .map(|pager| pager.to_string_lossy().trim().to_owned())
+            .filter(|pager| !pager.is_empty())
+            .unwrap_or_else(|| DEFAULT_PAGER.to_owned());
+        let xdg = XdgDirs::from_lookup(lookup)?;
+        let defaults = AppDirs::new(&xdg);
+
+        let config_dir = match overrides.config_dir {
+            Some(dir) => absolute(dir)?,
+            None => defaults.config,
+        };
+        let config::Loaded {
+            config: file,
+            warnings,
+        } = config::load(&config_dir)?.unwrap_or_default();
+        let from_config = |key, path| config_path(key, path, &xdg.home);
+
+        let log_dir = match overrides.log_dir {
+            Some(dir) => absolute(dir)?,
+            None => from_config("log_dir", file.log_dir)?.unwrap_or(defaults.logs),
+        };
+        let keep = file.log_keep.unwrap_or(DEFAULT_LOG_KEEP);
+        if keep == 0 {
+            return Err(SettingsError::LogKeep);
+        }
 
         Ok(Self {
             dirs: Dirs {
@@ -340,10 +369,10 @@ impl Settings {
             },
             search_path,
             logging: Logging {
-                level: cli.log_level.or(file.log_level).unwrap_or_default(),
+                level: overrides.log_level.or(file.log_level).unwrap_or_default(),
                 dir: log_dir,
                 keep,
-                stderr,
+                stderr: overrides.stderr,
             },
             stop_timeout: Duration::from_secs(
                 file.stop_timeout_secs.unwrap_or(DEFAULT_STOP_TIMEOUT_SECS),
@@ -355,7 +384,6 @@ impl Settings {
                 eac: from_config("eac_runtime", file.eac_runtime)?,
             },
             pager,
-            action,
             warnings,
         })
     }

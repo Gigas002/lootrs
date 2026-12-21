@@ -133,10 +133,9 @@ impl AppError {
 }
 
 /// Runs the resolved action; `Ok` carries the process exit code.
-pub fn run(settings: &Settings) -> Result<u8, AppError> {
-    let action = &settings.action;
+pub fn run(settings: &Settings, action: &Action) -> Result<u8, AppError> {
     let _span = tracing::info_span!("command", name = action.name()).entered();
-    tracing::debug!(?settings, "resolved settings");
+    tracing::debug!(?settings, ?action, "resolved settings");
 
     // Not locked: the supervisor's output threads write to stdout too.
     let mut out = io::stdout();

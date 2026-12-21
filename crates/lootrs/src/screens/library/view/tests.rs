@@ -10,7 +10,7 @@ use ratatui::backend::TestBackend;
 use super::*;
 use crate::{
     screens::library::{Key, LibraryScreen, LogPane, Running, view_model::LibraryVm},
-    settings::{CliOverrides, Settings},
+    settings::{Overrides, Settings},
 };
 
 fn tui(dir: &Path, games: &str) -> LibraryScreen {
@@ -24,10 +24,10 @@ fn tui(dir: &Path, games: &str) -> LibraryScreen {
     std::fs::write(config.join("games.toml"), games).unwrap();
 
     let vars: HashMap<&str, OsString> = HashMap::from([("HOME", dir.into())]);
-    let cli = CliOverrides {
+    let cli = Overrides {
         config_dir: Some(config),
         log_dir: Some(dir.join("logs")),
-        ..CliOverrides::default()
+        ..Overrides::default()
     };
     LibraryScreen::new(Settings::resolve(cli, move |key| vars.get(key).cloned()).unwrap())
 }

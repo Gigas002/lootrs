@@ -14,7 +14,7 @@ use lootrs_core::process;
 use crate::{
     app::{commands, supervisor},
     screens::library::{Foreground, Job, summarize},
-    settings::{Action, LaunchMode, Settings},
+    settings::{LaunchMode, Settings},
     ui::{Update, Work},
 };
 
@@ -68,47 +68,24 @@ impl Work for Threads {
 fn run_job(settings: &Settings, job: &Job) -> Result<String, String> {
     let mut out = Vec::new();
     let result = match job {
-        Job::Run { game, debug } => {
-            let settings = Settings {
-                action: Action::Run {
-                    game: game.clone(),
-                    mode: LaunchMode::Detach,
-                    debug: *debug,
-                    args: Vec::new(),
-                },
-                ..settings.clone()
-            };
-            supervisor::launch(
-                &settings,
-                supervisor::Request::Game { name: game },
-                LaunchMode::Detach,
-                *debug,
-                &[],
-                &mut out,
-            )
-            .map(drop)
-        }
-        Job::Execute { profile, program } => {
-            let settings = Settings {
-                action: Action::Execute {
-                    profile: profile.clone(),
-                    target: program.clone(),
-                    mode: LaunchMode::Detach,
-                    debug: false,
-                    args: Vec::new(),
-                },
-                ..settings.clone()
-            };
-            supervisor::launch(
-                &settings,
-                supervisor::Request::Execute { profile, program },
-                LaunchMode::Detach,
-                false,
-                &[],
-                &mut out,
-            )
-            .map(drop)
-        }
+        Job::Run { game, debug } => supervisor::launch(
+            settings,
+            supervisor::Request::Game { name: game },
+            LaunchMode::Detach,
+            *debug,
+            &[],
+            &mut out,
+        )
+        .map(drop),
+        Job::Execute { profile, program } => supervisor::launch(
+            settings,
+            supervisor::Request::Execute { profile, program },
+            LaunchMode::Detach,
+            false,
+            &[],
+            &mut out,
+        )
+        .map(drop),
         Job::Stop { game } => commands::stop(settings, game, &mut out),
         Job::Killall => commands::killall(
             &process::scan(),

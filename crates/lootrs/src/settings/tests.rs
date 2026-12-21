@@ -27,10 +27,17 @@ fn list_action() -> CliOverrides {
     }
 }
 
+fn tui_action() -> CliOverrides {
+    CliOverrides {
+        action: Action::Tui,
+        ..CliOverrides::default()
+    }
+}
+
 #[test]
 fn defaults_without_config_file() {
     let root = tempfile::tempdir().unwrap();
-    let settings = Settings::resolve(CliOverrides::default(), env(root.path())).unwrap();
+    let settings = Settings::resolve(Overrides::default(), env(root.path())).unwrap();
 
     assert_eq!(settings.dirs.config, root.path().join("config/lootrs"));
     assert_eq!(settings.dirs.runtime, root.path().join("run/lootrs"));
@@ -56,10 +63,10 @@ fn defaults_without_config_file() {
 #[test]
 fn example_config_matches_defaults() {
     let root = tempfile::tempdir().unwrap();
-    let defaults = Settings::resolve(CliOverrides::default(), env(root.path())).unwrap();
+    let defaults = Settings::resolve(Overrides::default(), env(root.path())).unwrap();
     write_config(root.path(), EXAMPLE_CONFIG);
 
-    let settings = Settings::resolve(CliOverrides::default(), env(root.path())).unwrap();
+    let settings = Settings::resolve(Overrides::default(), env(root.path())).unwrap();
 
     assert_eq!(settings, defaults);
 }
@@ -82,7 +89,7 @@ eac_runtime = ""
 "#,
     );
 
-    let settings = Settings::resolve(CliOverrides::default(), env(root.path())).unwrap();
+    let settings = Settings::resolve(Overrides::default(), env(root.path())).unwrap();
 
     assert_eq!(settings.logging.level, LogLevel::Debug);
     assert_eq!(settings.logging.dir, root.path().join("home/logs"));
@@ -109,10 +116,10 @@ fn cli_overrides_config() {
         "log_level = \"debug\"\nlog_dir = \"/from/config\"",
     );
 
-    let cli = CliOverrides {
+    let cli = Overrides {
         log_dir: Some(root.path().join("cli-logs")),
         log_level: Some(LogLevel::Error),
-        ..CliOverrides::default()
+        ..Overrides::default()
     };
     let settings = Settings::resolve(cli, env(root.path())).unwrap();
 
@@ -127,9 +134,9 @@ fn cli_config_dir_selects_config_file() {
     std::fs::create_dir_all(&custom).unwrap();
     std::fs::write(custom.join("config.toml"), "log_keep = 7").unwrap();
 
-    let cli = CliOverrides {
+    let cli = Overrides {
         config_dir: Some(custom.clone()),
-        ..CliOverrides::default()
+        ..Overrides::default()
     };
     let settings = Settings::resolve(cli, env(root.path())).unwrap();
 
@@ -142,7 +149,7 @@ fn relative_config_path_is_rejected() {
     let root = tempfile::tempdir().unwrap();
     write_config(root.path(), "log_dir = \"logs\"");
 
-    let err = Settings::resolve(CliOverrides::default(), env(root.path())).unwrap_err();
+    let err = Settings::resolve(Overrides::default(), env(root.path())).unwrap_err();
 
     assert!(matches!(
         err,
@@ -155,7 +162,7 @@ fn zero_log_keep_is_rejected() {
     let root = tempfile::tempdir().unwrap();
     write_config(root.path(), "log_keep = 0");
 
-    let err = Settings::resolve(CliOverrides::default(), env(root.path())).unwrap_err();
+    let err = Settings::resolve(Overrides::default(), env(root.path())).unwrap_err();
 
     assert!(matches!(err, SettingsError::LogKeep));
 }
@@ -165,7 +172,7 @@ fn invalid_config_file_is_an_error() {
     let root = tempfile::tempdir().unwrap();
     write_config(root.path(), "log_level = 5");
 
-    let err = Settings::resolve(CliOverrides::default(), env(root.path())).unwrap_err();
+    let err = Settings::resolve(Overrides::default(), env(root.path())).unwrap_err();
 
     assert!(matches!(err, SettingsError::Config(_)));
 }
@@ -174,17 +181,17 @@ fn invalid_config_file_is_an_error() {
 fn stderr_logging_only_outside_tui() {
     let root = tempfile::tempdir().unwrap();
 
-    let tui = Settings::resolve(CliOverrides::default(), env(root.path())).unwrap();
-    let cli = Settings::resolve(list_action(), env(root.path())).unwrap();
+    let (tui, _) = tui_action().resolve(env(root.path())).unwrap();
+    let (cli, action) = list_action().resolve(env(root.path())).unwrap();
 
     assert!(!tui.logging.stderr);
     assert!(cli.logging.stderr);
-    assert_eq!(cli.action, Action::List { json: false });
+    assert_eq!(action, Action::List { json: false });
 }
 
 #[test]
 fn missing_home_is_an_error() {
-    let err = Settings::resolve(CliOverrides::default(), |_| None).unwrap_err();
+    let err = Settings::resolve(Overrides::default(), |_| None).unwrap_err();
 
     assert!(matches!(err, SettingsError::Paths(PathsError::NoHome)));
 }
@@ -198,7 +205,7 @@ fn search_path_keeps_absolute_dirs() {
         key => base(key),
     };
 
-    let settings = Settings::resolve(CliOverrides::default(), lookup).unwrap();
+    let settings = Settings::resolve(Overrides::default(), lookup).unwrap();
 
     assert_eq!(
         settings.search_path,
@@ -219,7 +226,7 @@ fn execute_paths_become_absolute_bare_names_stay() {
         },
         ..CliOverrides::default()
     };
-    let target = |cli| match Settings::resolve(cli, env(root.path())).unwrap().action {
+    let target = |cli: CliOverrides| match cli.resolve(env(root.path())).unwrap().1 {
         Action::Execute { target, .. } => target,
         _ => unreachable!(),
     };
@@ -244,8 +251,10 @@ fn supervisor_does_not_log_to_stderr() {
         ..CliOverrides::default()
     };
 
-    let supervised = Settings::resolve(run(LaunchMode::Supervised), env(root.path())).unwrap();
-    let detached = Settings::resolve(run(LaunchMode::Detach), env(root.path())).unwrap();
+    let (supervised, _) = run(LaunchMode::Supervised)
+        .resolve(env(root.path()))
+        .unwrap();
+    let (detached, _) = run(LaunchMode::Detach).resolve(env(root.path())).unwrap();
 
     assert!(!supervised.logging.stderr);
     assert!(detached.logging.stderr);

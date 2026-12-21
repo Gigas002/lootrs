@@ -1,15 +1,11 @@
 use std::{collections::HashMap, ffi::OsString, path::Path};
 
 use super::*;
-use crate::settings::CliOverrides;
+use crate::settings::Overrides;
 
-fn settings(action: Action) -> Settings {
+fn settings() -> Settings {
     let vars: HashMap<&str, OsString> = HashMap::from([("HOME", "/nonexistent-home".into())]);
-    let cli = CliOverrides {
-        action,
-        ..CliOverrides::default()
-    };
-    Settings::resolve(cli, move |key| vars.get(key).cloned()).unwrap()
+    Settings::resolve(Overrides::default(), move |key| vars.get(key).cloned()).unwrap()
 }
 
 #[test]
@@ -29,11 +25,11 @@ fn process_state_exit_codes() {
 
 #[test]
 fn logs_without_runs() {
-    let err = run(&settings(Action::Logs {
+    let action = Action::Logs {
         game: "wow".into(),
         path_only: true,
-    }))
-    .unwrap_err();
+    };
+    let err = run(&settings(), &action).unwrap_err();
 
     assert_eq!(err.exit_code(), 1);
     assert_eq!(err.to_string(), "no run logs for `wow` yet");
@@ -42,7 +38,7 @@ fn logs_without_runs() {
 #[cfg(not(feature = "tui"))]
 #[test]
 fn tui_needs_the_feature() {
-    let err = run(&settings(Action::Tui)).unwrap_err();
+    let err = run(&settings(), &Action::Tui).unwrap_err();
 
     assert_eq!(err.exit_code(), 2);
     assert!(err.to_string().contains("built without the `tui` feature"));
@@ -56,7 +52,7 @@ fn validation_errors_exit_with_usage_code() {
 
 #[test]
 fn validation_context_from_settings() {
-    let mut settings = settings(Action::Tui);
+    let mut settings = settings();
     settings.anticheat.eac = Some("/eac".into());
 
     let ctx = validation_context(&settings);

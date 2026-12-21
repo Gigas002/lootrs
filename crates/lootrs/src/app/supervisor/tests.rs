@@ -3,15 +3,11 @@ use std::{collections::HashMap, ffi::OsString, os::unix::process::ExitStatusExt}
 use lootrs_core::model::{Game, Runner};
 
 use super::*;
-use crate::settings::CliOverrides;
+use crate::settings::Overrides;
 
-fn settings(action: Action) -> Settings {
+fn settings() -> Settings {
     let vars: HashMap<&str, OsString> = HashMap::from([("HOME", "/nonexistent-home".into())]);
-    let cli = CliOverrides {
-        action,
-        ..CliOverrides::default()
-    };
-    Settings::resolve(cli, move |key| vars.get(key).cloned()).unwrap()
+    Settings::resolve(Overrides::default(), move |key| vars.get(key).cloned()).unwrap()
 }
 
 fn strings(args: Vec<OsString>) -> Vec<String> {
@@ -52,14 +48,12 @@ fn status_missing() {
 
 #[test]
 fn supervised_args_for_run() {
-    let settings = settings(Action::Run {
-        game: "wow".into(),
-        mode: LaunchMode::Detach,
-        debug: true,
-        args: vec!["-x".into()],
-    });
-
-    let args = strings(supervised_args(&settings));
+    let args = strings(supervised_args(
+        &settings(),
+        Request::Game { name: "wow" },
+        true,
+        &["-x".into()],
+    ));
 
     assert_eq!(
         args[6..],
@@ -72,16 +66,13 @@ fn supervised_args_for_run() {
 
 #[test]
 fn supervised_args_for_execute() {
-    let settings = settings(Action::Execute {
-        profile: "p".into(),
-        target: "/dl/setup.exe".into(),
-        mode: LaunchMode::Detach,
-        debug: false,
-        args: Vec::new(),
-    });
+    let request = Request::Execute {
+        profile: "p",
+        program: Path::new("/dl/setup.exe"),
+    };
 
     assert_eq!(
-        strings(supervised_args(&settings))[6..],
+        strings(supervised_args(&settings(), request, false, &[]))[6..],
         ["execute", "--profile", "p", "/dl/setup.exe", "--supervised"]
     );
 }

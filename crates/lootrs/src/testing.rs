@@ -7,7 +7,7 @@ use ratatui::backend::TestBackend;
 
 use crate::{
     screens::library::{Foreground, Job, Key, LibraryScreen, view, view_model::LibraryVm},
-    settings::{CliOverrides, Settings},
+    settings::{Overrides, Settings},
     ui::{Terminal, Update, Work},
 };
 
@@ -34,10 +34,10 @@ pub fn screen() -> (tempfile::TempDir, LibraryScreen) {
     )
     .unwrap();
     let vars: HashMap<&str, OsString> = HashMap::from([("HOME", dir.path().into())]);
-    let cli = CliOverrides {
+    let cli = Overrides {
         config_dir: Some(config),
         log_dir: Some(dir.path().join("logs")),
-        ..CliOverrides::default()
+        ..Overrides::default()
     };
     let settings = Settings::resolve(cli, move |key| vars.get(key).cloned()).unwrap();
     (dir, LibraryScreen::new(settings))
