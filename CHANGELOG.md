@@ -10,6 +10,12 @@ All notable changes to this project will be documented in this file.
 - **Breaking**: `liblootrs` is now `lootrs-core` (Rust path `lootrs_core`);
   depend on `lootrs-core` instead.
 - Tags no longer publish to crates.io for now: a release is on GitHub only.
+- **Breaking**: the TUI is its own binary, `lootrs-tui`, with the same global
+  flags and no subcommands; the `tui` feature is gone. Games it starts run under
+  the `lootrs` command, so install both. `lootrs` without a subcommand now
+  prints its help. A release has an archive for each binary.
+- The use cases the CLI and the TUI share (`config.toml`, the settings, the
+  commands, the supervisor) are a crate of their own, `lootrs-app`.
 
 ## [0.2.0] - 2026-12-08
 
