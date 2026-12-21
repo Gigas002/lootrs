@@ -32,7 +32,7 @@ fn main() -> ExitCode {
         Err(err) if err.is_broken_pipe() => ExitCode::SUCCESS,
         Err(err) => {
             tracing::error!("{err}");
-            // The stderr log layer is off while the TUI owns the terminal.
+            // The stderr log layer is off in the detached supervisor.
             if !settings.logging.stderr {
                 eprintln!("lootrs: {err}");
             }

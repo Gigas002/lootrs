@@ -211,3 +211,19 @@ can't drift. `LogLevel` lost its `clap` derive; the CLI mirrors it as a value en
 **Alternatives**: the use cases in `lootrs-core` (mixes the supervisor's process and
 terminal handling into the domain); settings in each binary (two copies of the same
 resolution).
+
+## 2026-12-21 The TUI is `lootrs-tui`
+
+**Decision**: the TUI is its own binary crate, `lootrs-tui`, and the `tui` Cargo feature
+is gone. `lootrs` is the CLI only and prints its help without a subcommand; `lootrs-tui`
+takes the CLI's global flags and no subcommands. A game or program the TUI starts in the
+background runs under the `lootrs` command as its detached supervisor (`lootrs run ...
+--supervised`), found next to `lootrs-tui` or else on `PATH`; without one the TUI reports
+it. **Why**: the user asked for the TUI and the CLI to be separate crates, not one binary
+with a feature. Spawning the CLI keeps one supervisor entry point, so `lootrs-tui` carries
+no hidden command line (the user's choice). Each binary keeps its own `cli` and `logger`
+(the TUI's logs to the file only), as frontends do in the template. **Alternatives**:
+`lootrs-tui` re-running itself as the supervisor (works without the CLI installed, but
+copies part of the CLI's command line into the TUI); keep the `tui` feature (one binary,
+the old layout). **Cost**: two binaries to install; `cargo install lootrs --features tui`
+no longer works.

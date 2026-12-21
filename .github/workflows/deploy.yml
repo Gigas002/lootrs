@@ -12,8 +12,8 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   # Publishing follows dependency order.
-  BINARY_CRATES: '["lootrs"]'
-  PUBLISH_CRATES: '["lootrs-core", "lootrs-app", "lootrs-tui-ui", "lootrs"]'
+  BINARY_CRATES: '["lootrs", "lootrs-tui"]'
+  PUBLISH_CRATES: '["lootrs-core", "lootrs-app", "lootrs-tui-ui", "lootrs", "lootrs-tui"]'
 
 jobs:
   configure:
@@ -44,7 +44,7 @@ jobs:
           key: deploy-${{ matrix.package }}
 
       - name: Build release binary
-        run: cargo build -p ${{ matrix.package }} --release --features tui
+        run: cargo build -p ${{ matrix.package }} --release
 
       - name: Strip and package
         run: |

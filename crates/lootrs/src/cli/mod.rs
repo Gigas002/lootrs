@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use clap::{ArgAction, Parser, Subcommand, ValueEnum};
 use lootrs_app::{
     config::LogLevel,
-    settings::{CheckTarget, LaunchMode},
+    settings::{CheckTarget, LaunchMode, SupervisorProgram},
 };
 
 use crate::settings::{Action, CliOverrides};
@@ -20,8 +20,8 @@ mod tests;
     name = "lootrs",
     version,
     about,
-    subcommand_required = !cfg!(feature = "tui"),
-    arg_required_else_help = !cfg!(feature = "tui"),
+    subcommand_required = true,
+    arg_required_else_help = true
 )]
 pub struct Cli {
     /// Directory with config.toml, games.toml and profiles/ [default: $XDG_CONFIG_HOME/lootrs].
@@ -44,9 +44,9 @@ pub struct Cli {
     #[arg(short, long, global = true)]
     pub quiet: bool,
 
-    /// What to do; none opens the TUI.
+    /// What to do.
     #[command(subcommand)]
-    pub command: Option<Command>,
+    pub command: Command,
 }
 
 /// The subcommands.
@@ -196,7 +196,7 @@ impl Cli {
 impl From<Cli> for CliOverrides {
     fn from(cli: Cli) -> Self {
         let log_level = cli.log_level();
-        let action = cli.command.map_or(Action::Tui, Action::from);
+        let action = Action::from(cli.command);
 
         Self {
             config_dir: cli.config_dir,
@@ -262,6 +262,6 @@ fn launch_mode(wait: bool, supervised: bool) -> LaunchMode {
     match (wait, supervised) {
         (_, true) => LaunchMode::Supervised,
         (true, false) => LaunchMode::Wait,
-        (false, false) => LaunchMode::Detach,
+        (false, false) => LaunchMode::Detach(SupervisorProgram::CurrentExe),
     }
 }

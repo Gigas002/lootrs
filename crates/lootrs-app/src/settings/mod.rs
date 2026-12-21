@@ -36,15 +36,25 @@ pub struct Overrides {
 }
 
 /// How `run` and `execute` relate to the launched process.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LaunchMode {
     /// Hand off to a detached supervisor and return once the game started.
-    #[default]
-    Detach,
+    Detach(SupervisorProgram),
     /// Supervise in the foreground, mirroring output to the terminal.
     Wait,
     /// This process is the detached supervisor (hidden `--supervised` flag).
     Supervised,
+}
+
+/// The program a detached launch starts as its supervisor, with the hidden `--supervised`
+/// flag.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SupervisorProgram {
+    /// This executable: the `lootrs` command itself.
+    CurrentExe,
+    /// The `lootrs` command next to this executable, or else the first on `PATH`: for
+    /// frontends that aren't the command.
+    LootrsCommand,
 }
 
 /// What `check` validates.

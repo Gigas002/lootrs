@@ -12,7 +12,7 @@ use lootrs_app::{
 mod tests;
 
 /// Values taken from the command line, already converted from `clap` types.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CliOverrides {
     /// `--config-dir`.
     pub config_dir: Option<PathBuf>,
@@ -25,11 +25,8 @@ pub struct CliOverrides {
 }
 
 /// What this invocation should do.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Action {
-    /// Open the TUI (only reachable with the `tui` feature).
-    #[default]
-    Tui,
     /// `run`: launch a game.
     Run {
         /// The game.
@@ -111,7 +108,6 @@ impl Action {
     /// Subcommand name, for logs and messages.
     pub fn name(&self) -> &'static str {
         match self {
-            Self::Tui => "tui",
             Self::Run { .. } => "run",
             Self::Stop { .. } => "stop",
             Self::Killall { .. } => "killall",
@@ -134,18 +130,16 @@ impl CliOverrides {
     where
         F: Fn(&str) -> Option<OsString>,
     {
-        // The TUI and the detached supervisor own no terminal to log to.
+        // The detached supervisor owns no terminal to log to.
         let stderr = !matches!(
             self.action,
-            Action::Tui
-                | Action::Run {
-                    mode: LaunchMode::Supervised,
-                    ..
-                }
-                | Action::Execute {
-                    mode: LaunchMode::Supervised,
-                    ..
-                }
+            Action::Run {
+                mode: LaunchMode::Supervised,
+                ..
+            } | Action::Execute {
+                mode: LaunchMode::Supervised,
+                ..
+            }
         );
         let overrides = Overrides {
             config_dir: self.config_dir,

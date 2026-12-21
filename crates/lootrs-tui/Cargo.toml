@@ -1,0 +1,38 @@
+[package]
+name = "lootrs-tui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Minimal TUI for running Windows games through wine, Proton (umu) or natively"
+keywords.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "lootrs_tui"
+path = "src/lib.rs"
+
+[[bin]]
+name = "lootrs-tui"
+path = "src/main.rs"
+
+[features]
+default = ["wine", "umu"]
+wine = ["lootrs-core/wine"]
+umu = ["lootrs-core/umu"]
+
+[dependencies]
+lootrs-app = { path = "../lootrs-app", version = "0.2.1" }
+lootrs-core = { path = "../lootrs-core", version = "0.2.1", default-features = false }
+lootrs-tui-ui = { path = "../lootrs-tui-ui", version = "0.2.1" }
+clap.workspace = true
+ratatui.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tracing-appender.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

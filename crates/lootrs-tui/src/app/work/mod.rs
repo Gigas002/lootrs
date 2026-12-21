@@ -11,7 +11,7 @@ use std::{
 
 use lootrs_app::{
     commands,
-    settings::{LaunchMode, Settings},
+    settings::{LaunchMode, Settings, SupervisorProgram},
     supervisor,
 };
 use lootrs_core::process;
@@ -74,7 +74,7 @@ fn run_job(settings: &Settings, job: &Job) -> Result<String, String> {
         Job::Run { game, debug } => supervisor::launch(
             settings,
             supervisor::Request::Game { name: game },
-            LaunchMode::Detach,
+            LaunchMode::Detach(SupervisorProgram::LootrsCommand),
             *debug,
             &[],
             &mut out,
@@ -83,7 +83,7 @@ fn run_job(settings: &Settings, job: &Job) -> Result<String, String> {
         Job::Execute { profile, program } => supervisor::launch(
             settings,
             supervisor::Request::Execute { profile, program },
-            LaunchMode::Detach,
+            LaunchMode::Detach(SupervisorProgram::LootrsCommand),
             false,
             &[],
             &mut out,

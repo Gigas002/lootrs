@@ -19,15 +19,8 @@ fn cli_definition_is_valid() {
     Cli::command().debug_assert();
 }
 
-#[cfg(feature = "tui")]
 #[test]
-fn no_subcommand_opens_tui() {
-    assert_eq!(parse(&[]).action, Action::Tui);
-}
-
-#[cfg(not(feature = "tui"))]
-#[test]
-fn no_subcommand_requires_one_without_tui() {
+fn no_subcommand_prints_help() {
     assert_eq!(
         parse_err(&[]),
         ErrorKind::DisplayHelpOnMissingArgumentOrSubcommand
@@ -59,7 +52,7 @@ fn execute_target_and_args() {
         Action::Execute {
             profile: "default".into(),
             target: "/tmp/setup.exe".into(),
-            mode: LaunchMode::Detach,
+            mode: LaunchMode::Detach(SupervisorProgram::CurrentExe),
             debug: false,
             args: vec!["/S".into()],
         }

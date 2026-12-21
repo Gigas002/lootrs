@@ -3,6 +3,7 @@ members = [
     "crates/lootrs-core",
     "crates/lootrs-app",
     "crates/lootrs",
+    "crates/lootrs-tui",
     "crates/lootrs-tui-ui",
 ]
 resolver = "3"

@@ -65,6 +65,16 @@ pub enum AppError {
     #[error("failed to start the supervisor: {0}")]
     Detach(io::Error),
 
+    /// No `lootrs` command to start the detached supervisor with.
+    #[error(
+        "no `lootrs` command next to {} or on PATH; it starts games in the background",
+        exe.display()
+    )]
+    NoLootrs {
+        /// This executable.
+        exe: PathBuf,
+    },
+
     /// An error reported by the detached supervisor.
     #[error("{message}")]
     Supervisor {
@@ -112,6 +122,7 @@ impl AppError {
             Self::Spawn { .. }
             | Self::RunLog(_)
             | Self::Detach(_)
+            | Self::NoLootrs { .. }
             | Self::Lock(_)
             | Self::NoLogs(_)
             | Self::Cancelled

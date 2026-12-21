@@ -538,8 +538,6 @@ dependencies = [
  "clap",
  "lootrs-app",
  "lootrs-core",
- "lootrs-tui-ui",
- "ratatui",
  "tempfile",
  "thiserror",
  "tracing",
@@ -573,6 +571,22 @@ dependencies = [
  "thiserror",
  "toml",
  "tracing",
+]
+
+[[package]]
+name = "lootrs-tui"
+version = "0.2.1"
+dependencies = [
+ "clap",
+ "lootrs-app",
+ "lootrs-core",
+ "lootrs-tui-ui",
+ "ratatui",
+ "tempfile",
+ "thiserror",
+ "tracing",
+ "tracing-appender",
+ "tracing-subscriber",
 ]
 
 [[package]]

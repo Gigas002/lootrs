@@ -11,9 +11,6 @@ use lootrs_core::{process, store::Catalog};
 
 use crate::settings::Action;
 
-#[cfg(feature = "tui")]
-pub mod tui;
-
 #[cfg(test)]
 mod tests;
 
@@ -105,13 +102,6 @@ pub fn run(settings: &Settings, action: &Action) -> Result<u8, AppError> {
             &[],
             &mut out,
         ),
-        #[cfg(feature = "tui")]
-        Action::Tui => tui::run(settings),
-        // The CLI requires a subcommand without the `tui` feature.
-        #[cfg(not(feature = "tui"))]
-        Action::Tui => Err(AppError::Invalid(
-            "lootrs was built without the `tui` feature; run a subcommand (see --help)".into(),
-        )),
     }?;
     out.flush()?;
     Ok(code)

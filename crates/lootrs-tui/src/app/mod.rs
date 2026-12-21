@@ -17,6 +17,9 @@ mod work;
 ///
 /// When the terminal can't be set up, drawn, read or taken back.
 pub fn run(settings: &Settings) -> Result<u8, AppError> {
+    let _span = tracing::info_span!("command", name = "tui").entered();
+    tracing::debug!(?settings, "resolved settings");
+
     let mut work = work::Threads::start(settings.clone());
     let mut terminal = terminal::Crossterm::enter()?;
     let mut screen = LibraryScreen::new(settings.clone());

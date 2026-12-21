@@ -49,7 +49,8 @@ scripts/gates.sh test full       # one gate at one level: minimal | default | fu
 scripts/stress.sh 20             # every test binary 20x in parallel: catches flaky tests
 scripts/coverage.sh              # coverage summary (cargo-llvm-cov)
 scripts/measure.py -n 30 'a=CMD' 'b=CMD'   # time and peak memory, before vs after
-cargo run -p lootrs -- --help    # the binary
+cargo run -p lootrs -- --help    # the CLI
+cargo run -p lootrs-tui          # the TUI
 ```
 
 Tools the gates need: `typos` (`cargo install typos-cli`), `cargo-deny`, Python 3

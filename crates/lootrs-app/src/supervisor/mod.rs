@@ -2,8 +2,9 @@
 //!
 //! The supervisor owns the run log: it writes the header, timestamps every line
 //! of the runner's output, waits for exit and writes the footer. `run` without
-//! `--wait` re-executes lootrs as a detached supervisor (new session, hidden
-//! `--supervised` flag), which reports one status line back over its stdout:
+//! `--wait` starts the `lootrs` command (the CLI itself, or the one next to the TUI)
+//! as a detached supervisor (new session, hidden `--supervised` flag), which reports
+//! one status line back over its stdout:
 //! `ok\t<pid>\t<log>` or `error\t<exit code>` followed by the message.
 
 use std::{
@@ -31,12 +32,15 @@ use lootrs_core::{
 
 use crate::{
     AppError,
-    settings::{LaunchMode, Settings},
+    settings::{LaunchMode, Settings, SupervisorProgram},
     validation_context,
 };
 
 #[cfg(test)]
 mod tests;
+
+/// The `lootrs` command's file name.
+const LOOTRS: &str = "lootrs";
 
 /// How long to keep reading output after the main process exits; children
 /// such as `wineserver` may hold the pipes open much longer.
@@ -85,8 +89,8 @@ pub fn launch(
     out: &mut impl Write,
 ) -> Result<u8, AppError> {
     match mode {
-        LaunchMode::Detach => {
-            let started = spawn_detached(settings, request, debug, args)?;
+        LaunchMode::Detach(program) => {
+            let started = spawn_detached(settings, program, request, debug, args)?;
             writeln!(
                 out,
                 "started {} (pid {})\nlog: {}",
@@ -133,15 +137,22 @@ fn describe(request: Request) -> String {
     }
 }
 
-/// Re-executes lootrs as a detached supervisor and waits for its status line.
+/// Starts lootrs as a detached supervisor and waits for its status line.
 fn spawn_detached(
     settings: &Settings,
+    program: SupervisorProgram,
     request: Request,
     debug: bool,
     extra: &[String],
 ) -> Result<Started, AppError> {
     let exe = std::env::current_exe().map_err(AppError::Detach)?;
-    let mut child = Command::new(exe)
+    let program = match program {
+        SupervisorProgram::CurrentExe => exe,
+        SupervisorProgram::LootrsCommand => {
+            find_lootrs(&exe, &settings.search_path).ok_or(AppError::NoLootrs { exe })?
+        }
+    };
+    let mut child = Command::new(program)
         .args(supervised_args(settings, request, debug, extra))
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -155,6 +166,15 @@ fn spawn_detached(
     // reparented to init when we exit.
     let _ = child.try_wait();
     status
+}
+
+/// The `lootrs` command next to `exe`, or else the first in `search_path`.
+pub fn find_lootrs(exe: &Path, search_path: &[PathBuf]) -> Option<PathBuf> {
+    exe.parent()
+        .into_iter()
+        .chain(search_path.iter().map(PathBuf::as_path))
+        .map(|dir| dir.join(LOOTRS))
+        .find(|path| path.is_file())
 }
 
 /// Parses the supervisor's status report.

@@ -13,7 +13,8 @@ onto this repository.
 | `lootrs-core` | Domain | Games, prefixes and runners (wine, umu, native), the launches built for them, the processes lootrs finds and stops, run logs, the store; headless |
 | `lootrs-app` | Use cases | What both frontends do with the domain: `config.toml` and the settings, the commands, launching and supervising games and programs |
 | `lootrs-tui-ui` | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values |
-| `lootrs` | Frontend | The binary: the CLI and, behind `tui`, the terminal UI: cli, logger, screens (state, view model, view), widgets, and the loop (`ui/`) over its terminal and work ports |
+| `lootrs` | Frontend | The CLI binary, and the detached supervisor of every launch: cli, logger, the subcommands' dispatch |
+| `lootrs-tui` | Frontend | The TUI binary: cli (the global flags), logger, screens (state, view model, view), widgets, and the loop (`ui/`) over its terminal and work ports |
 
 What each may depend on, and who owns what: [CRATES.md](CRATES.md). The crates sit in
 `crates/` (§2).

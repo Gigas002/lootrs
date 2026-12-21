@@ -1,6 +1,6 @@
 # TUI
 
-The TUI is behind the non-default `tui` Cargo feature (`cargo build --features tui`); release binaries include it. Run `lootrs` without a subcommand. Two tabs, games and profiles; `?` lists every key.
+The TUI is the `lootrs-tui` binary (`cargo build -p lootrs-tui`); it takes the CLI's global flags (`--config-dir`, `--log-dir`, `--log-level`, `-v`, `-q`) and no subcommands. Games it starts run under the `lootrs` command as their detached supervisor, so install both: `lootrs` must be next to `lootrs-tui` or on `PATH` (a release has an archive for each). Two tabs, games and profiles; `?` lists every key.
 
 - Games: `⏎` run, `D` run with debug logging, `s` stop, `l` log pane, `L` open the log in `$PAGER`.
 - Profiles: `i` create/update the prefix, `t` winetricks, `x` execute a program.

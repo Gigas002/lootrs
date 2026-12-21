@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [lootrs, lootrs-app, lootrs-core, lootrs-tui-ui]
+        package: [lootrs, lootrs-app, lootrs-core, lootrs-tui, lootrs-tui-ui]
 
     name: codecov (${{ matrix.package }})
     runs-on: ubuntu-latest

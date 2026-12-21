@@ -20,12 +20,3 @@ fn logs_without_runs() {
     assert_eq!(err.exit_code(), 1);
     assert_eq!(err.to_string(), "no run logs for `wow` yet");
 }
-
-#[cfg(not(feature = "tui"))]
-#[test]
-fn tui_needs_the_feature() {
-    let err = run(&settings(), &Action::Tui).unwrap_err();
-
-    assert_eq!(err.exit_code(), 2);
-    assert!(err.to_string().contains("built without the `tui` feature"));
-}

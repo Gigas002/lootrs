@@ -34,9 +34,9 @@ Profiles use the [libgameprofiles](https://github.com/Gigas002/libgameprofiles) 
 ## Usage
 
 ```sh
-# start TUI (needs the `tui` feature: cargo install lootrs --features tui)
-lootrs
-# or use as cli
+# start the TUI (a binary of its own: cargo install lootrs-tui; it needs lootrs too)
+lootrs-tui
+# or use the CLI
 lootrs run <game> [--wait] [-- args...]
 lootrs stop <game>
 lootrs killall [--everything]

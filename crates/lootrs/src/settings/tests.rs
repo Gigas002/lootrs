@@ -1,5 +1,7 @@
 use std::{collections::HashMap, ffi::OsString, path::Path};
 
+use lootrs_app::settings::SupervisorProgram;
+
 use super::*;
 
 /// Environment with `HOME` and XDG dirs inside `root`.
@@ -12,44 +14,38 @@ fn env(root: &Path) -> impl Fn(&str) -> Option<OsString> + use<> {
     move |key| vars.get(key).cloned()
 }
 
-fn list_action() -> CliOverrides {
+fn overrides(action: Action) -> CliOverrides {
     CliOverrides {
-        action: Action::List { json: false },
-        ..CliOverrides::default()
-    }
-}
-
-fn tui_action() -> CliOverrides {
-    CliOverrides {
-        action: Action::Tui,
-        ..CliOverrides::default()
+        config_dir: None,
+        log_dir: None,
+        log_level: None,
+        action,
     }
 }
 
 #[test]
-fn stderr_logging_only_outside_tui() {
+fn commands_log_to_stderr() {
     let root = tempfile::tempdir().unwrap();
 
-    let (tui, _) = tui_action().resolve(env(root.path())).unwrap();
-    let (cli, action) = list_action().resolve(env(root.path())).unwrap();
+    let (settings, action) = overrides(Action::List { json: false })
+        .resolve(env(root.path()))
+        .unwrap();
 
-    assert!(!tui.logging.stderr);
-    assert!(cli.logging.stderr);
+    assert!(settings.logging.stderr);
     assert_eq!(action, Action::List { json: false });
 }
 
 #[test]
 fn execute_paths_become_absolute_bare_names_stay() {
     let root = tempfile::tempdir().unwrap();
-    let execute = |target: &str| CliOverrides {
-        action: Action::Execute {
+    let execute = |target: &str| {
+        overrides(Action::Execute {
             profile: "p".into(),
             target: target.into(),
-            mode: LaunchMode::Detach,
+            mode: LaunchMode::Detach(SupervisorProgram::CurrentExe),
             debug: false,
             args: Vec::new(),
-        },
-        ..CliOverrides::default()
+        })
     };
     let target = |cli: CliOverrides| match cli.resolve(env(root.path())).unwrap().1 {
         Action::Execute { target, .. } => target,
@@ -66,20 +62,21 @@ fn execute_paths_become_absolute_bare_names_stay() {
 #[test]
 fn supervisor_does_not_log_to_stderr() {
     let root = tempfile::tempdir().unwrap();
-    let run = |mode| CliOverrides {
-        action: Action::Run {
+    let run = |mode| {
+        overrides(Action::Run {
             game: "g".into(),
             mode,
             debug: false,
             args: Vec::new(),
-        },
-        ..CliOverrides::default()
+        })
     };
 
     let (supervised, _) = run(LaunchMode::Supervised)
         .resolve(env(root.path()))
         .unwrap();
-    let (detached, _) = run(LaunchMode::Detach).resolve(env(root.path())).unwrap();
+    let (detached, _) = run(LaunchMode::Detach(SupervisorProgram::CurrentExe))
+        .resolve(env(root.path()))
+        .unwrap();
 
     assert!(!supervised.logging.stderr);
     assert!(detached.logging.stderr);

@@ -3,12 +3,4 @@
 pub mod app;
 pub mod cli;
 pub mod logger;
-#[cfg(feature = "tui")]
-pub mod screens;
 pub mod settings;
-#[cfg(all(test, feature = "tui"))]
-pub mod testing;
-#[cfg(feature = "tui")]
-pub mod ui;
-#[cfg(feature = "tui")]
-pub mod widgets;

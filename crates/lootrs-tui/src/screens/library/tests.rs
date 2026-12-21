@@ -2,13 +2,10 @@ use std::{collections::HashMap, ffi::OsString, io::Write};
 
 use std::time::Duration;
 
-use lootrs_core::{
-    model::Runner,
-    process::{Process, Tags},
-};
+use lootrs_app::settings::Overrides;
+use lootrs_core::process::{Process, Tags};
 
 use super::*;
-use lootrs_app::settings::Overrides;
 
 /// Settings rooted in a temp dir: config in `config/`, logs in `logs/`.
 pub(crate) fn settings(dir: &Path) -> Settings {
@@ -212,6 +209,8 @@ fn profile_actions() {
     assert!(tui.modal.is_none());
 }
 
+// A wine profile only validates with the `wine` runner built in.
+#[cfg(feature = "wine")]
 #[test]
 fn add_profile_with_default_prefix() {
     let (dir, mut tui) = fixture();
@@ -227,7 +226,7 @@ fn add_profile_with_default_prefix() {
     );
     assert_eq!(status(&tui), ("saved `new`", false));
     let saved = store::load_profile(&dir.path().join("config/profiles/new.toml")).unwrap();
-    assert_eq!(saved.runner, Runner::Wine);
+    assert_eq!(saved.runner, lootrs_core::model::Runner::Wine);
     assert_eq!(
         saved.prefix.unwrap(),
         dir.path().join(".local/share/lootrs/prefixes/new")

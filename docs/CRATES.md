@@ -16,6 +16,7 @@ Arrows point from a crate to what it may depend on. Dependencies point down only
 flowchart TD
     subgraph l0 [Frontends: binaries]
         lootrs[lootrs]
+        lootrs_tui[lootrs-tui]
     end
     subgraph l1 [Design system: no domain logic]
         lootrs_tui_ui[lootrs-tui-ui]
@@ -29,7 +30,9 @@ flowchart TD
 
     lootrs --> lootrs_app
     lootrs --> lootrs_core
-    lootrs --> lootrs_tui_ui
+    lootrs_tui --> lootrs_app
+    lootrs_tui --> lootrs_core
+    lootrs_tui --> lootrs_tui_ui
     lootrs_app --> lootrs_core
 ```
 
@@ -41,7 +44,8 @@ flowchart TD
 | `lootrs-core` |  |  | `toml` |
 | `lootrs-app` | `lootrs-core` |  | `serde_json`, `toml` |
 | `lootrs-tui-ui` |  |  | `ratatui` |
-| `lootrs` | `lootrs-app`, `lootrs-core`, `lootrs-tui-ui` |  | `clap`, `ratatui`, `tracing-subscriber` |
+| `lootrs` | `lootrs-app`, `lootrs-core` |  | `clap`, `tracing-subscriber` |
+| `lootrs-tui` | `lootrs-app`, `lootrs-core`, `lootrs-tui-ui` |  | `clap`, `ratatui`, `tracing-subscriber` |
 <!-- crates:end -->
 
 - **Depends on**: the workspace crates a crate may use; **Tests also use**: the workspace
@@ -64,7 +68,8 @@ flowchart TD
 | `lootrs-core` | Domain | Games, prefixes and runners (wine, umu, native), the launches built for them, the processes lootrs finds and stops, run logs, the store; headless | the terminal, argument parsing |
 | `lootrs-app` | Use cases | What both frontends do with the domain: `config.toml` and the settings, the commands, launching and supervising games and programs | the terminal, argument parsing, logging setup |
 | `lootrs-tui-ui` | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values | domain types; it never depends on a workspace crate |
-| `lootrs` | Frontend | The binary: the CLI and, behind `tui`, the terminal UI: cli, logger, screens (state, view model, view), widgets, and the loop (`ui/`) over its terminal and work ports | launch logic, settings resolution |
+| `lootrs` | Frontend | The CLI binary, and the detached supervisor of every launch: cli, logger, the subcommands' dispatch | launch logic, settings resolution, the terminal UI |
+| `lootrs-tui` | Frontend | The TUI binary: cli (the global flags), logger, screens (state, view model, view), widgets, and the loop (`ui/`) over its terminal and work ports | launch logic, settings resolution, subcommands |
 
 **Headless first**: everything lootrs does runs without a UI, so every frontend and the
 tests share it and behave the same; a frontend only reads input and draws.

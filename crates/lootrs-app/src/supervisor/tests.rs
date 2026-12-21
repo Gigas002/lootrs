@@ -47,6 +47,25 @@ fn status_missing() {
 }
 
 #[test]
+fn lootrs_is_found_next_to_the_executable_then_on_path() {
+    let root = tempfile::tempdir().unwrap();
+    let (bin, path) = (root.path().join("bin"), root.path().join("path"));
+    for dir in [&bin, &path] {
+        std::fs::create_dir_all(dir).unwrap();
+    }
+    let exe = bin.join("lootrs-tui");
+    let search_path = [root.path().join("missing"), path.clone()];
+
+    assert_eq!(find_lootrs(&exe, &search_path), None);
+
+    std::fs::write(path.join("lootrs"), "").unwrap();
+    assert_eq!(find_lootrs(&exe, &search_path), Some(path.join("lootrs")));
+
+    std::fs::write(bin.join("lootrs"), "").unwrap();
+    assert_eq!(find_lootrs(&exe, &search_path), Some(bin.join("lootrs")));
+}
+
+#[test]
 fn supervised_args_for_run() {
     let args = strings(supervised_args(
         &settings(),
