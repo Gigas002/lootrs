@@ -24,8 +24,8 @@ wine = ["lootrs-core/wine"]
 umu = ["lootrs-core/umu"]
 
 [dependencies]
-lootrs-app = { path = "../lootrs-app", version = "0.2" }
-lootrs-core = { path = "../lootrs-core", version = "0.2", default-features = false }
+lootrs-app = { path = "../lootrs-app", version = "0.3" }
+lootrs-core = { path = "../lootrs-core", version = "0.3", default-features = false }
 clap.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
