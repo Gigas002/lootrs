@@ -24,9 +24,9 @@ wine = ["lootrs-core/wine"]
 umu = ["lootrs-core/umu"]
 
 [dependencies]
-lootrs-app = { path = "../lootrs-app", version = "0.2.1" }
-lootrs-core = { path = "../lootrs-core", version = "0.2.1", default-features = false }
-lootrs-tui-ui = { path = "../lootrs-tui-ui", version = "0.2.1" }
+lootrs-app = { path = "../lootrs-app", version = "0.2" }
+lootrs-core = { path = "../lootrs-core", version = "0.2", default-features = false }
+lootrs-tui-ui = { path = "../lootrs-tui-ui", version = "0.2" }
 clap.workspace = true
 ratatui.workspace = true
 thiserror.workspace = true

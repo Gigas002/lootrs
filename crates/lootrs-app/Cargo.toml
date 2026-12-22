@@ -11,7 +11,7 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
-lootrs-core = { path = "../lootrs-core", version = "0.2.1", default-features = false }
+lootrs-core = { path = "../lootrs-core", version = "0.2", default-features = false }
 jiff.workspace = true
 rustix.workspace = true
 serde.workspace = true
